@@ -4,7 +4,7 @@
 ### Алгебра
 
 - [Ірраціональні рівняння](https://matroszt.github.io/mat/10/alg/irrac_rivn/index.html)
-- - [Тренажер степенв фунцкція](https://matroszt.github.io/mat/10/alg/)
+- [Тренажер степенв фунцкція](https://matroszt.github.io/mat/10/alg/stepeneva_funct.html)
 ### Геометрія
 - [Паралельні площини](https://matroszt.github.io/mat/10/geo/paral_ploshch)
 - [Паралельне проекціювання](https://matroszt.github.io/mat/10/geo/parallel_projection)
