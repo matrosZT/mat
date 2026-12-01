@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгебра 10 клас: Степенева функція — Інтерактивний тренажер</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Стилізація математичних дробів та степенів */
+        .math-expr {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.35rem;
+            letter-spacing: 0.02em;
+        }
+        .sup-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: super;
+            font-size: 0.68em;
+            line-height: 1.05;
+            margin: 0 2px;
+        }
+        .sup-frac .num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 2px;
+        }
+        .sup-frac .den {
+            padding: 0 2px;
+        }
+        .sup-neg {
+            vertical-align: super;
+            font-size: 0.72em;
+            margin-right: 1px;
+        }
+        /* Плавні переходи */
+        .tab-active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Верхня панель навігації -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                    f(x)
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Степенева функція</h1>
+                    <p class="text-xs text-slate-500">Алгебра • 10 клас • Інтерактивна лабораторія</p>
+                </div>
+            </div>
+
+            <!-- Перемикач вкладок -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto justify-between sm:justify-start gap-1">
+                <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    📊 Графік і теорія
+                </button>
+                <button onclick="switchTab('train')" id="tab-train" class="tab-btn text-slate-600 hover:text-slate-900 flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    🎯 Тренажер
+                </button>
+                <button onclick="switchTab('test')" id="tab-test" class="tab-btn text-slate-600 hover:text-slate-900 flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                    🏆 Контрольний тест
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 1: ІНТЕРАКТИВНА СИМУЛЯЦІЯ ТА ТЕОРІЯ               -->
+        <!-- ========================================================= -->
+        <section id="view-sim" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Ліва колонка: Полотно графіка -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Інтерактивний графік</span>
+                            <h2 id="sim-func-title" class="text-xl font-bold text-slate-900 mt-1">f(x) = x<sup>6</sup></h2>
+                        </div>
+                        <div id="sim-parity-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Парна функція • Симетрична відносно Oy
+                        </div>
+                    </div>
+
+                    <!-- Контейнер для Canvas -->
+                    <div class="relative w-full h-72 sm:h-96 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden" id="canvas-container">
+                        <canvas id="graphCanvas"></canvas>
+                        <!-- Легенда на графіку -->
+                        <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg border border-slate-200 text-xs space-y-1 shadow-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                                <span id="legend-x1" class="font-medium text-slate-700">x₁ = -1.6</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                                <span id="legend-x2" class="font-medium text-slate-700">x₂ = -1.1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Повзунки для порівняння двох точок -->
+                    <div class="mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-800">Перевір порівняння значень на графіку:</span>
+                            <span id="sim-comparison-result" class="text-sm font-extrabold px-3 py-1 rounded-lg bg-indigo-600 text-white">
+                                f(x₁) > f(x₂)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-rose-600 mb-1">
+                                    <span>Аргумент x₁:</span>
+                                    <span id="val-x1">-1.6</span>
+                                </label>
+                                <input type="range" id="slider-x1" min="-2.5" max="2.5" step="0.1" value="-1.6" class="w-full accent-rose-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-blue-600 mb-1">
+                                    <span>Аргумент x₂:</span>
+                                    <span id="val-x2">-1.1</span>
+                                </label>
+                                <input type="range" id="slider-x2" min="-2.5" max="2.5" step="0.1" value="-1.1" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        </div>
+                        <p id="sim-explanation" class="text-xs text-slate-600 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200">
+                            Оскільки показник n = 6 — парний, на проміжку (-∞; 0] функція спадає. Більшому значенню аргументу (-1.1 > -1.6) відповідає менше значення функції.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Права колонка: Вибір функції та шпаргалка -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Кнопки вибору типу степеневої функції -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-3">1. Обери вид степеневої функції f(x) = x<sup>n</sup></h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="setSimFunc('even_pos')" id="btn-even_pos" class="sim-type-btn p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-left transition-all">
+                                <div class="font-bold text-indigo-900 text-sm">f(x) = x<sup>2k</sup> (напр. x<sup>6</sup>)</div>
+                                <div class="text-xs text-indigo-700 mt-0.5">Натуральний парний</div>
+                            </button>
+                            <button onclick="setSimFunc('odd_pos')" id="btn-odd_pos" class="sim-type-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-left transition-all">
+                                <div class="font-bold text-slate-800 text-sm">f(x) = x<sup>2k+1</sup> (напр. x<sup>5</sup>)</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Натуральний непарний</div>
+                            </button>
+                            <button onclick="setSimFunc('odd_neg')" id="btn-odd_neg" class="sim-type-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-left transition-all">
+                                <div class="font-bold text-slate-800 text-sm">f(x) = x<sup>−(2k+1)</sup> (напр. x<sup>−15</sup>)</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Цілий від'ємний непарний</div>
+                            </button>
+                            <button onclick="setSimFunc('even_neg')" id="btn-even_neg" class="sim-type-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white text-left transition-all">
+                                <div class="font-bold text-slate-800 text-sm">f(x) = x<sup>−2k</sup> (напр. x<sup>−4</sup>)</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Цілий від'ємний парний</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Пам'ятка для учня 10 класу -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span>📌</span> Алгоритм розв'язування задач
+                        </h3>
+                        
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                            <p class="font-bold">1. Від'ємний показник: f(x) = x<sup>−15</sup> або x<sup>−4</sup></p>
+                            <p>• На проміжку <b>(0; +∞)</b> будь-яка функція x<sup>−n</sup> (n ∈ ℕ) <b>СПАДАЄ</b>! Тобто: чим більший додатний аргумент, тим менше значення функції.</p>
+                            <p>• Якщо аргументи від'ємні, враховуємо парність: для непарного (x<sup>−15</sup>) функція спадає на (-∞; 0), для парного (x<sup>−4</sup>) — зростає на (-∞; 0).</p>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+                            <p class="font-bold">2. Натуральний показник: f(x) = x<sup>6</sup> або x<sup>7</sup></p>
+                            <p>• Якщо показник <b>парний</b> (x<sup>6</sup>): на (-∞; 0] функція <b>СПАДАЄ</b> (знак нерівності змінюється на протилежний), на [0; +∞) — <b>ЗРОСТАЄ</b>.</p>
+                            <p>• Якщо показник <b>непарний</b> (x<sup>7</sup>): функція <b>ЗРОСТАЄ</b> на всій області визначення ℝ.</p>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-900 space-y-1">
+                            <p class="font-bold">3. Степінь з раціональним показником:</p>
+                            <p>• Зведіть усі числа до <b>однієї простої основи</b> (наприклад, 64 = 2<sup>6</sup>, 4 = 2<sup>2</sup>; або 9 = 3<sup>2</sup>, 27 = 3<sup>3</sup>).</p>
+                            <p>• Використовуйте формули: <b>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></b> та <b>a<sup>p</sup> · a<sup>q</sup> = a<sup>p+q</sup></b>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 2: ІНТЕРАКТИВНИЙ ТРЕНАЖЕР                         -->
+        <!-- ========================================================= -->
+        <section id="view-train" class="hidden space-y-6">
+            <!-- Панель вибору типу завдання та статистики -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setTrainFilter('all')" id="filter-all" class="filter-btn bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                        Усі типи (мікс)
+                    </button>
+                    <button onclick="setTrainFilter('neg_exp')" id="filter-neg_exp" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                        1. Функція f(x) = x<sup>−n</sup>
+                    </button>
+                    <button onclick="setTrainFilter('pos_exp')" id="filter-pos_exp" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                        2. Функція f(x) = x<sup>n</sup>
+                    </button>
+                    <button onclick="setTrainFilter('rat_calc')" id="filter-rat_calc" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                        3. Обчислення виразів
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4 self-end md:self-auto bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Виконано</div>
+                        <div id="stat-total" class="text-base font-extrabold text-slate-800">0</div>
+                    </div>
+                    <div class="h-6 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase font-bold text-emerald-500">Правильно</div>
+                        <div id="stat-correct" class="text-base font-extrabold text-emerald-600">0</div>
+                    </div>
+                    <div class="h-6 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <div class="text-[10px] uppercase font-bold text-amber-500">Серія 🔥</div>
+                        <div id="stat-streak" class="text-base font-extrabold text-amber-600">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Картка поточного завдання -->
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="train-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">
+                        Завдання • Порівняння значень
+                    </span>
+                    <button onclick="toggleHint()" class="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+                        <span>💡</span> Підказка
+                    </button>
+                </div>
+
+                <!-- Умова завдання -->
+                <div id="train-question-box" class="py-4">
+                    <!-- Генерується динамічно через JS -->
+                </div>
+
+                <!-- Блок підказки (прихований за замовчуванням) -->
+                <div id="train-hint-box" class="hidden mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                </div>
+
+                <!-- Зона відповіді (варіанти А-Г або поле вводу числа) -->
+                <div id="train-answer-area" class="mt-2">
+                    <!-- Генерується динамічно -->
+                </div>
+
+                <!-- Блок зворотного зв'язку та розв'язання -->
+                <div id="train-feedback" class="hidden mt-6 p-5 rounded-2xl border">
+                    <!-- Генерується динамічно -->
+                </div>
+
+                <!-- Кнопка наступного завдання -->
+                <div class="mt-6 flex justify-end">
+                    <button onclick="nextTrainTask()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2">
+                        <span>Наступне завдання</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 3: КОНТРОЛЬНИЙ ТЕСТ (6 ЗАВДАНЬ)                   -->
+        <!-- ========================================================= -->
+        <section id="view-test" class="hidden max-w-3xl mx-auto">
+            <!-- Екран старту тесту -->
+            <div id="test-start-screen" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 text-center shadow-sm space-y-5">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl mx-auto">
+                    📝
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Міні-контрольна робота</h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto">
+                    Тест містить <b>6 завдань</b> за зразком твоєї самостійної роботи: порівняння значень степеневих функцій та обчислення виразів зі степенями з раціональним показником. Наприкінці ти отримаєш оцінку за <b>12-бальною шкалою</b> та детальний розбір помилок.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="startTest(true)" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all">
+                        Почати тест (із завданнями з файлу + нові)
+                    </button>
+                    <button onclick="startTest(false)" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-sm transition-all">
+                        Згенерувати новий варіант
+                    </button>
+                </div>
+            </div>
+
+            <!-- Екран проходження тесту -->
+            <div id="test-active-screen" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <span id="test-progress-text" class="text-sm font-bold text-indigo-600">Питання 1 з 6</span>
+                    <div class="flex gap-1.5" id="test-dots">
+                        <!-- Індикатори питань -->
+                    </div>
+                </div>
+
+                <div id="test-question-container" class="py-2">
+                    <!-- Питання тесту -->
+                </div>
+
+                <div id="test-options-container">
+                    <!-- Варіанти або інпут -->
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="prevTestQuestion()" id="btn-test-prev" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40">
+                        ← Назад
+                    </button>
+                    <button onclick="nextTestQuestion()" id="btn-test-next" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
+                        Далі →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Екран результатів тесту -->
+            <div id="test-result-screen" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 text-center shadow-sm space-y-4">
+                    <div class="inline-block px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider">
+                        Результат перевірки знань
+                    </div>
+                    <div class="flex justify-center items-baseline gap-2">
+                        <span id="test-grade-12" class="text-5xl sm:text-6xl font-black text-indigo-600">12</span>
+                        <span class="text-xl font-bold text-slate-400">/ 12 балів</span>
+                    </div>
+                    <p id="test-summary-text" class="text-slate-700 font-medium">
+                        Ти правильно виконав 6 із 6 завдань!
+                    </p>
+                    <div class="pt-2">
+                        <button onclick="resetTestUI()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-all">
+                            Пройти тест ще раз
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Детальний розбір кожного завдання -->
+                <div id="test-review-list" class="space-y-4">
+                    <!-- Картки розбору -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-auto">
+        Інтерактивний тренажер з алгебри (10 клас) • Тема: «Степенева функція та її властивості»
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT ЛОГІКА СИМУЛЯТОРА, ГЕНЕРАТОРА ТА ТЕСТУ         -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. НАВІГАЦІЯ МІЖ ВКЛАДКАМИ
+        // ==========================================
+        function switchTab(tabName) {
+            ['sim', 'train', 'test'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+
+            if (tabName === 'sim') {
+                resizeCanvas();
+            }
+        }
+
+        // ==========================================
+        // 2. ІНТЕРАКТИВНИЙ ГРАФІК (CANVAS)
+        // ==========================================
+        let currentSimType = 'even_pos'; // even_pos, odd_pos, odd_neg, even_neg
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const simConfigs = {
+            even_pos: {
+                title: 'f(x) = x<sup>6</sup> (загальний вигляд x<sup>2k</sup>)',
+                badge: 'Парна функція • Спадає на (-∞; 0], зростає на [0; +∞)',
+                badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                fn: x => Math.pow(x, 4), // візуалізуємо x^4 для наочності крутизни
+                isDiscontinuous: false
+            },
+            odd_pos: {
+                title: 'f(x) = x<sup>5</sup> (загальний вигляд x<sup>2k+1</sup>)',
+                badge: 'Непарна функція • Зростає на всій області (-∞; +∞)',
+                badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+                fn: x => Math.pow(x, 3),
+                isDiscontinuous: false
+            },
+            odd_neg: {
+                title: 'f(x) = x<sup>−15</sup> (загальний вигляд x<sup>−(2k+1)</sup>)',
+                badge: 'Непарна функція • Спадає на (-∞; 0) та на (0; +∞)',
+                badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+                fn: x => (Math.abs(x) < 0.05 ? NaN : 1 / x),
+                isDiscontinuous: true
+            },
+            even_neg: {
+                title: 'f(x) = x<sup>−4</sup> (загальний вигляд x<sup>−2k</sup>)',
+                badge: 'Парна функція • Зростає на (-∞; 0), спадає на (0; +∞)',
+                badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+                fn: x => (Math.abs(x) < 0.05 ? NaN : 1 / (x * x)),
+                isDiscontinuous: true
+            }
+        };
+
+        function setSimFunc(type) {
+            currentSimType = type;
+            document.querySelectorAll('.sim-type-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-indigo-600', 'bg-indigo-50');
+                btn.classList.add('border', 'border-slate-200', 'bg-white');
+            });
+            const active = document.getElementById(`btn-${type}`);
+            active.classList.remove('border', 'border-slate-200', 'bg-white');
+            active.classList.add('border-2', 'border-indigo-600', 'bg-indigo-50');
+
+            const cfg = simConfigs[type];
+            document.getElementById('sim-func-title').innerHTML = cfg.title;
+            const badge = document.getElementById('sim-parity-badge');
+            badge.textContent = cfg.badge;
+            badge.className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${cfg.badgeClass}`;
+
+            updateSimComparison();
+            drawGraph();
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            drawGraph();
+        }
+
+        function drawGraph() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = Math.min(w, h) / 6.5; // одиничний відрізок у пікселях
+
+            // Сітка
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = cx % scale; x < w; x += scale) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = cy % scale; y < h; y += scale) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Осі координат
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy); // Ox
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h); // Oy
+            ctx.stroke();
+
+            // Підписи осей
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 12px Inter';
+            ctx.fillText('x', w - 16, cy - 8);
+            ctx.fillText('y', cx + 10, 16);
+            ctx.fillText('0', cx - 12, cy + 14);
+
+            // Побудова кривої функції
+            const cfg = simConfigs[currentSimType];
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3;
+
+            const drawBranch = (xStart, xEnd) => {
+                ctx.beginPath();
+                let started = false;
+                for (let px = xStart; px <= xEnd; px += 2) {
+                    const mathX = (px - cx) / scale;
+                    const mathY = cfg.fn(mathX);
+                    if (isNaN(mathY) || Math.abs(mathY) > 15) {
+                        started = false;
+                        continue;
+                    }
+                    const py = cy - mathY * scale;
+                    if (!started) {
+                        ctx.moveTo(px, py);
+                        started = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+                ctx.stroke();
+            };
+
+            if (cfg.isDiscontinuous) {
+                drawBranch(0, cx - 3);
+                drawBranch(cx + 3, w);
+            } else {
+                drawBranch(0, w);
+            }
+
+            // Малювання точок x1 та x2
+            let x1 = parseFloat(document.getElementById('slider-x1').value);
+            let x2 = parseFloat(document.getElementById('slider-x2').value);
+
+            const drawPoint = (mathX, color, label) => {
+                if (cfg.isDiscontinuous && Math.abs(mathX) < 0.15) return;
+                const mathY = cfg.fn(mathX);
+                const px = cx + mathX * scale;
+                const py = Math.max(12, Math.min(h - 12, cy - mathY * scale));
+
+                // Пунктир до осей
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px, cy); ctx.lineTo(px, py);
+                ctx.lineTo(cx, py);
+                ctx.stroke();
+                ctx.restore();
+
+                // Точка на графіку
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(px, py, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Підпис точки
+                ctx.fillStyle = color;
+                ctx.font = 'bold 12px Inter';
+                ctx.fillText(label, px + 8, py - 6);
+            };
+
+            drawPoint(x1, '#f43f5e', 'f(x₁)');
+            drawPoint(x2, '#2563eb', 'f(x₂)');
+        }
+
+        function updateSimComparison() {
+            let x1 = parseFloat(document.getElementById('slider-x1').value);
+            let x2 = parseFloat(document.getElementById('slider-x2').value);
+            const cfg = simConfigs[currentSimType];
+
+            if (cfg.isDiscontinuous) {
+                if (Math.abs(x1) < 0.2) x1 = x1 >= 0 ? 0.3 : -0.3;
+                if (Math.abs(x2) < 0.2) x2 = x2 >= 0 ? 0.4 : -0.4;
+            }
+
+            document.getElementById('val-x1').textContent = x1.toFixed(1);
+            document.getElementById('val-x2').textContent = x2.toFixed(1);
+            document.getElementById('legend-x1').textContent = `x₁ = ${x1.toFixed(1)}`;
+            document.getElementById('legend-x2').textContent = `x₂ = ${x2.toFixed(1)}`;
+
+            const y1 = cfg.fn(x1);
+            const y2 = cfg.fn(x2);
+            const resBadge = document.getElementById('sim-comparison-result');
+            const expText = document.getElementById('sim-explanation');
+
+            let sign = '=';
+            if (Math.abs(y1 - y2) < 1e-6) sign = '=';
+            else if (y1 > y2) sign = '>';
+            else sign = '<';
+
+            resBadge.textContent = `f(${x1.toFixed(1)}) ${sign} f(${x2.toFixed(1)})`;
+
+            // Пояснення українською мовою
+            if (x1 === x2) {
+                expText.textContent = 'Аргументи рівні (x₁ = x₂), тому значення функції також однакові.';
+            } else if (currentSimType === 'even_pos') {
+                if (x1 <= 0 && x2 <= 0) {
+                    expText.textContent = `Обидва аргументи від'ємні. На (-∞; 0] парна степенева функція f(x) = x⁶ СПАДАЄ, тому знак між значеннями функції протилежний до знаку між аргументами.`;
+                } else if (x1 >= 0 && x2 >= 0) {
+                    expText.textContent = `Обидва аргументи додатні. На [0; +∞) парна степенева функція f(x) = x⁶ ЗРОСТАЄ, тому більшому аргументу відповідає більше значення функції.`;
+                } else {
+                    expText.textContent = `Аргументи мають різні знаки. Оскільки функція парна (f(-x) = f(x)), порівнюємо модулі аргументів: |${x1}| та |${x2}|.`;
+                }
+            } else if (currentSimType === 'odd_pos') {
+                expText.textContent = `Показник степеня непарний (n = 5), тому функція ЗРОСТАЄ на всій числовій осі. Знак нерівності зберігається: x₁ ${x1 > x2 ? '>' : '<'} x₂ ⇒ f(x₁) ${sign} f(x₂).`;
+            } else if (currentSimType === 'odd_neg') {
+                if ((x1 > 0 && x2 > 0) || (x1 < 0 && x2 < 0)) {
+                    expText.textContent = `Обидва аргументи належать одному проміжку знакосталості. Функція f(x) = x⁻¹⁵ СПАДАЄ на (0; +∞) та на (-∞; 0), тому знак нерівності змінюється на протилежний!`;
+                } else {
+                    expText.textContent = `Аргументи мають різні знаки: для x < 0 значення f(x) < 0, а для x > 0 значення f(x) > 0.`;
+                }
+            } else if (currentSimType === 'even_neg') {
+                if (x1 > 0 && x2 > 0) {
+                    expText.textContent = `На проміжку (0; +∞) функція f(x) = x⁻⁴ СПАДАЄ: більшому додатному числу відповідає менше значення функції.`;
+                } else if (x1 < 0 && x2 < 0) {
+                    expText.textContent = `На проміжку (-∞; 0) функція f(x) = x⁻⁴ ЗРОСТАЄ: більшому від'ємному числу відповідає більше значення функції.`;
+                } else {
+                    expText.textContent = `Функція парна (f(-x) = f(x)), тому порівнюємо |x₁| та |x₂|: чим менший модуль, тим більше значення дробу 1/x⁴.`;
+                }
+            }
+
+            drawGraph();
+        }
+
+        document.getElementById('slider-x1').addEventListener('input', updateSimComparison);
+        document.getElementById('slider-x2').addEventListener('input', updateSimComparison);
+        window.addEventListener('resize', resizeCanvas);
+
+        // ==========================================
+        // 3. ГЕНЕРАТОР ЗАВДАНЬ (3 ТИПИ З ДОКУМЕНТА)
+        // ==========================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+        function formatComma(num) {
+            return num.toString().replace('.', ',');
+        }
+
+        // Генерація Завдання 1: f(x) = x^(-n) (як f(x) = x^(-15), порівняти f(1,9) і f(2,4))
+        function generateType1Task(useExactWorksheet = false) {
+            if (useExactWorksheet) {
+                return {
+                    type: 'neg_exp',
+                    badge: 'Тип 1 • Від’ємний показник степеня',
+                    questionHTML: `Дано функцію <span class="font-bold text-indigo-700">f(x) = x<sup>−15</sup></span>. Порівняйте <span class="font-bold">f(1,9)</span> і <span class="font-bold">f(2,4)</span>.`,
+                    options: [
+                        { key: 'А', html: 'f(1,9) > f(2,4)' },
+                        { key: 'Б', html: 'f(1,9) < f(2,4)' },
+                        { key: 'В', html: 'f(1,9) = f(2,4)' },
+                        { key: 'Г', html: 'порівняти неможливо' }
+                    ],
+                    correctKey: 'А',
+                    hint: 'Згадай, як поводиться функція f(x) = x⁻ⁿ на проміжку (0; +∞). Вона зростає чи спадає?',
+                    explanation: `Функція <b>f(x) = x<sup>−15</sup></b> (як і будь-яка функція виду x<sup>−n</sup> при n ∈ ℕ) на проміжку <b>(0; +∞) є спадною</b>.<br>Оскільки обидва аргументи додатні та <b>1,9 < 2,4</b>, то меншому аргументу відповідає більше значення функції:<br><b>f(1,9) > f(2,4)</b> (варіант А).`
+                };
+            }
+
+            const isOdd = Math.random() < 0.65;
+            const exp = isOdd ? -randChoice([5, 7, 9, 11, 13, 15, 17]) : -randChoice([4, 6, 8, 10, 12, 14]);
+            const bothPositive = Math.random() < 0.65;
+
+            let a, b;
+            if (bothPositive) {
+                a = +(randInt(11, 35) / 10).toFixed(1);
+                do { b = +(randInt(11, 35) / 10).toFixed(1); } while (a === b);
+            } else {
+                a = -(randInt(12, 38) / 10).toFixed(1);
+                do { b = -(randInt(12, 38) / 10).toFixed(1); } while (a === b);
+            }
+
+            const aStr = formatComma(a);
+            const bStr = formatComma(b);
+            const valA = Math.pow(a, exp);
+            const valB = Math.pow(b, exp);
+            const correctKey = valA > valB ? 'А' : 'Б';
+
+            let expReason = '';
+            if (bothPositive) {
+                expReason = `На проміжку <b>(0; +∞)</b> функція <b>f(x) = x<sup>${exp}</sup></b> є <b>спадною</b>. Оскільки ${aStr} ${a < b ? '<' : '>'} ${bStr}, знак нерівності змінюється на протилежний.`;
+            } else if (isOdd) {
+                expReason = `Показник ${exp} — непарний, тому на проміжку <b>(-∞; 0)</b> функція <b>f(x) = x<sup>${exp}</sup></b> є <b>спадною</b>. Оскільки ${aStr} ${a < b ? '<' : '>'} ${bStr}, знак нерівності змінюється на протилежний.`;
+            } else {
+                expReason = `Показник ${exp} — парний, тому на проміжку <b>(-∞; 0)</b> функція <b>f(x) = x<sup>${exp}</sup></b> є <b>зростаючою</b>. Оскільки ${aStr} ${a < b ? '<' : '>'} ${bStr}, знак нерівності зберігається.`;
+            }
+
+            return {
+                type: 'neg_exp',
+                badge: 'Тип 1 • Від’ємний показник степеня',
+                questionHTML: `Дано функцію <span class="font-bold text-indigo-700">f(x) = x<sup>${exp}</sup></span>. Порівняйте <span class="font-bold">f(${aStr})</span> і <span class="font-bold">f(${bStr})</span>.`,
+                options: [
+                    { key: 'А', html: `f(${aStr}) > f(${bStr})` },
+                    { key: 'Б', html: `f(${aStr}) < f(${bStr})` },
+                    { key: 'В', html: `f(${aStr}) = f(${bStr})` },
+                    { key: 'Г', html: 'порівняти неможливо' }
+                ],
+                correctKey,
+                hint: `Визнач, зростає чи спадає функція f(x) = x<sup>${exp}</sup> на проміжку, якому належать числа ${aStr} та ${bStr}.`,
+                explanation: `${expReason}<br>Отже, правильна відповідь: <b>f(${aStr}) ${valA > valB ? '>' : '<'} f(${bStr})</b> (варіант ${correctKey}).`
+            };
+        }
+
+        // Генерація Завдання 2: f(x) = x^n (як f(x) = x^6, порівняти f(-3,4) і f(-2,8))
+        function generateType2Task(useExactWorksheet = false) {
+            if (useExactWorksheet) {
+                return {
+                    type: 'pos_exp',
+                    badge: 'Тип 2 • Натуральний показник степеня',
+                    questionHTML: `Дано функцію <span class="font-bold text-indigo-700">f(x) = x<sup>6</sup></span>. Порівняйте <span class="font-bold">f(−3,4)</span> і <span class="font-bold">f(−2,8)</span>.`,
+                    options: [
+                        { key: 'А', html: 'f(−3,4) > f(−2,8)' },
+                        { key: 'Б', html: 'f(−3,4) < f(−2,8)' },
+                        { key: 'В', html: 'f(−3,4) = f(−2,8)' },
+                        { key: 'Г', html: 'порівняти неможливо' }
+                    ],
+                    correctKey: 'А',
+                    hint: 'Показник n = 6 — парний. Як поводиться парна степенева функція (подібна до параболи y = x²) для від’ємних x?',
+                    explanation: `Функція <b>f(x) = x<sup>6</sup></b> має парний натуральний показник, тому на проміжку <b>(-∞; 0] вона спадає</b>.<br>Порівняємо аргументи: <b>−3,4 < −2,8</b>.<br>Оскільки функція спадна, меншому аргументу відповідає більше значення функції: <b>f(−3,4) > f(−2,8)</b> (варіант А).`
+                };
+            }
+
+            const isEven = Math.random() < 0.65;
+            const exp = isEven ? randChoice([4, 6, 8, 10, 12]) : randChoice([3, 5, 7, 9, 11]);
+            const a = -(randInt(14, 48) / 10).toFixed(1);
+            let b;
+            do { b = -(randInt(14, 48) / 10).toFixed(1); } while (a === b);
+
+            const aStr = formatComma(a);
+            const bStr = formatComma(b);
+            const valA = Math.pow(a, exp);
+            const valB = Math.pow(b, exp);
+            const correctKey = valA > valB ? 'А' : 'Б';
+
+            const expReason = isEven
+                ? `Функція <b>f(x) = x<sup>${exp}</sup></b> має парний показник, тому на проміжку <b>(-∞; 0] вона спадає</b>. Оскільки ${aStr} ${a < b ? '<' : '>'} ${bStr}, знак нерівності змінюється на протилежний.`
+                : `Функція <b>f(x) = x<sup>${exp}</sup></b> має непарний показник, тому вона <b>зростає на всій числовій осі ℝ</b>. Оскільки ${aStr} ${a < b ? '<' : '>'} ${bStr}, знак нерівності зберігається.`;
+
+            return {
+                type: 'pos_exp',
+                badge: 'Тип 2 • Натуральний показник степеня',
+                questionHTML: `Дано функцію <span class="font-bold text-indigo-700">f(x) = x<sup>${exp}</sup></span>. Порівняйте <span class="font-bold">f(${aStr})</span> і <span class="font-bold">f(${bStr})</span>.`,
+                options: [
+                    { key: 'А', html: `f(${aStr}) > f(${bStr})` },
+                    { key: 'Б', html: `f(${aStr}) < f(${bStr})` },
+                    { key: 'В', html: `f(${aStr}) = f(${bStr})` },
+                    { key: 'Г', html: 'порівняти неможливо' }
+                ],
+                correctKey,
+                hint: `Визнач парність показника степеня n = ${exp}. Парна функція спадає на (-∞; 0], а непарна — зростає скрізь.`,
+                explanation: `${expReason}<br>Правильна відповідь: <b>f(${aStr}) ${valA > valB ? '>' : '<'} f(${bStr})</b> (варіант ${correctKey}).`
+            };
+        }
+
+        // Допоміжна функція форматування степеня з дробом у HTML
+        function formatPowHTML(base, num, den) {
+            if (den === 1) {
+                return `<span>${base}<sup>${num}</sup></span>`;
+            }
+            const sign = num < 0 ? '−' : '';
+            const absNum = Math.abs(num);
+            return `<span>${base}<span class="sup-frac"><span class="num">${sign}${absNum}</span><span class="den">${den}</span></span></span>`;
+        }
+
+        // Генерація Завдання 3: Обчислення виразів зі степенями (як 64^(1/6) * 4^(2/3) * 2^(8/3))
+        function generateType3Task(variantIndex = null) {
+            // Готові перевірені шаблони + процедурна генерація з красивими цілими відповідями
+            const presets = [
+                // 1. Точний приклад №1 із документа: 64^(1/6) * 4^(2/3) * 2^(8/3) = 2^1 * 2^(4/3) * 2^(8/3) = 2^5 = 32
+                {
+                    basePrime: 2,
+                    terms: [
+                        { base: 64, p: 6, num: 1, den: 6 },
+                        { base: 4, p: 2, num: 2, den: 3 },
+                        { base: 2, p: 1, num: 8, den: 3 }
+                    ],
+                    finalExp: 5,
+                    answer: 32
+                },
+                // 2. Точний приклад №2 із документа: 9^(-4/3) * 27^(4/3) * 3^(2/3) = 3^(-8/3) * 3^(12/3) * 3^(2/3) = 3^2 = 9
+                {
+                    basePrime: 3,
+                    terms: [
+                        { base: 9, p: 2, num: -4, den: 3 },
+                        { base: 27, p: 3, num: 4, den: 3 },
+                        { base: 3, p: 1, num: 2, den: 3 }
+                    ],
+                    finalExp: 2,
+                    answer: 9
+                },
+                // 3. Варіація з основою 2: 32^(1/5) * 8^(2/3) * 2^(2) -> або з дробами: 16^(3/4) * 8^(-1/3) * 2^2 = 2^3 * 2^-1 * 2^2 = 16
+                {
+                    basePrime: 2,
+                    terms: [
+                        { base: 16, p: 4, num: 3, den: 4 },
+                        { base: 8, p: 3, num: -1, den: 3 },
+                        { base: 4, p: 2, num: 1, den: 2 }
+                    ],
+                    finalExp: 3,
+                    answer: 8
+                },
+                // 4. Варіація з основою 3: 81^(1/4) * 9^(5/4) * 3^(-1/2) = 3^1 * 3^(5/2) * 3^(-1/2) = 3^3 = 27
+                {
+                    basePrime: 3,
+                    terms: [
+                        { base: 81, p: 4, num: 1, den: 4 },
+                        { base: 9, p: 2, num: 5, den: 4 },
+                        { base: 3, p: 1, num: -1, den: 2 }
+                    ],
+                    finalExp: 3,
+                    answer: 27
+                },
+                // 5. Варіація з основою 5: 25^(3/4) * 125^(1/3) * 5^(-1/2) = 5^(3/2) * 5^1 * 5^(-1/2) = 5^2 = 25
+                {
+                    basePrime: 5,
+                    terms: [
+                        { base: 25, p: 2, num: 3, den: 4 },
+                        { base: 125, p: 3, num: 1, den: 3 },
+                        { base: 5, p: 1, num: -1, den: 2 }
+                    ],
+                    finalExp: 2,
+                    answer: 25
+                },
+                // 6. Варіація з основою 2: 8^(5/6) * 4^(1/4) * 2^(1/2) = 2^(5/2) * 2^(1/2) * 2^(1/2)... ні, підберемо точну суму:
+                // 32^(2/5) * 4^(3/2) * 2^(-1) = 2^2 * 2^3 * 2^-1 = 2^4 = 16
+                {
+                    basePrime: 2,
+                    terms: [
+                        { base: 32, p: 5, num: 2, den: 5 },
+                        { base: 4, p: 2, num: 3, den: 2 },
+                        { base: 8, p: 3, num: -1, den: 3 }
+                    ],
+                    finalExp: 4,
+                    answer: 16
+                },
+                // 7. Варіація з основою 3: 27^(2/3) * 9^(-3/2) * 81^(3/4) = 3^2 * 3^-3 * 3^3 = 3^2 = 9
+                {
+                    basePrime: 3,
+                    terms: [
+                        { base: 27, p: 3, num: 2, den: 3 },
+                        { base: 9, p: 2, num: -3, den: 2 },
+                        { base: 81, p: 4, num: 3, den: 4 }
+                    ],
+                    finalExp: 2,
+                    answer: 9
+                },
+                // 8. Варіація з основою 2: 64^(2/3) * 16^(-3/4) * 2^3 -> дроби: 64^(1/3) * 16^(3/8) * 2^(1/2) = 2^2 * 2^(3/2) * 2^(1/2) = 2^4 = 16
+                {
+                    basePrime: 2,
+                    terms: [
+                        { base: 64, p: 6, num: 1, den: 3 },
+                        { base: 16, p: 4, num: 3, den: 8 },
+                        { base: 2, p: 1, num: 1, den: 2 }
+                    ],
+                    finalExp: 4,
+                    answer: 16
+                }
+            ];
+
+            const item = variantIndex !== null ? presets[variantIndex] : randChoice(presets);
+            const exprHTML = item.terms.map(t => formatPowHTML(t.base, t.num, t.den)).join(' <span class="mx-1">·</span> ');
+
+            // Формування покрокового пояснення
+            const step1 = item.terms.map(t => `(${item.basePrime}<sup>${t.p}</sup>)<sup>${t.num}/${t.den}</sup>`).join(' · ');
+            const step2 = item.terms.map(t => `${item.basePrime}<sup>${t.p * t.num}/${t.den}</sup>`).join(' · ');
+
+            return {
+                type: 'rat_calc',
+                badge: 'Тип 3 • Обчислення виразу зі степенями',
+                questionHTML: `Обчисліть значення виразу:<div class="math-expr mt-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-center font-bold text-slate-900">${exprHTML}</div>`,
+                isNumericInput: true,
+                correctAnswer: item.answer,
+                hint: `Зведи всі основи (${item.terms.map(t => t.base).join(', ')}) до спільної простої основи <b>${item.basePrime}</b> та додай показники степенів.`,
+                explanation: `1) Запишемо кожне число як степінь числа <b>${item.basePrime}</b>:<br>${step1}<br>2) Перемножимо показники степенів за формулою (a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>:<br>${step2}<br>3) При множенні степенів з однаковою основою показники додаються, отримуємо:<br><b>${item.basePrime}<sup>${item.finalExp}</sup> = ${item.answer}</b>.`
+            };
+        }
+
+        // ==========================================
+        // 4. ЛОГІКА РЕЖИМУ «ТРЕНАЖЕР»
+        // ==========================================
+        let trainFilter = 'all';
+        let currentTrainTask = null;
+        let trainAnswered = false;
+        let stats = { total: 0, correct: 0, streak: 0 };
+
+        function setTrainFilter(filter) {
+            trainFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById(`filter-${filter}`);
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+            active.classList.add('bg-indigo-600', 'text-white');
+            nextTrainTask();
+        }
+
+        function nextTrainTask() {
+            trainAnswered = false;
+            document.getElementById('train-hint-box').classList.add('hidden');
+            document.getElementById('train-feedback').classList.add('hidden');
+
+            let chosenType = trainFilter;
+            if (chosenType === 'all') {
+                chosenType = randChoice(['neg_exp', 'pos_exp', 'rat_calc']);
+            }
+
+            if (chosenType === 'neg_exp') currentTrainTask = generateType1Task(false);
+            else if (chosenType === 'pos_exp') currentTrainTask = generateType2Task(false);
+            else currentTrainTask = generateType3Task(null);
+
+            document.getElementById('train-badge').textContent = currentTrainTask.badge;
+            document.getElementById('train-question-box').innerHTML = `<div class="text-lg sm:text-xl text-slate-900 leading-relaxed">${currentTrainTask.questionHTML}</div>`;
+            document.getElementById('train-hint-box').innerHTML = `<b>💡 Підказка:</b> ${currentTrainTask.hint}`;
+
+            const ansArea = document.getElementById('train-answer-area');
+            if (currentTrainTask.isNumericInput) {
+                ansArea.innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="number" id="train-num-input" placeholder="Введи ціле число..." class="flex-grow px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none text-lg font-bold text-slate-900">
+                        <button onclick="checkTrainNumeric()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all">
+                            Перевірити відповідь
+                        </button>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const inp = document.getElementById('train-num-input');
+                    if (inp) {
+                        inp.addEventListener('keydown', e => {
+                            if (e.key === 'Enter') checkTrainNumeric();
+                        });
+                    }
+                }, 50);
+            } else {
+                ansArea.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${currentTrainTask.options.map(opt => `
+                            <button onclick="checkTrainMCQ('${opt.key}')" id="opt-btn-${opt.key}" class="train-opt-btn p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white text-left font-semibold text-slate-800 transition-all flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center shrink-0">${opt.key}</span>
+                                <span>${opt.html}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function toggleHint() {
+            document.getElementById('train-hint-box').classList.toggle('hidden');
+        }
+
+        function checkTrainMCQ(selectedKey) {
+            if (trainAnswered) return;
+            trainAnswered = true;
+
+            const isCorrect = selectedKey === currentTrainTask.correctKey;
+            updateStats(isCorrect);
+
+            document.querySelectorAll('.train-opt-btn').forEach(btn => btn.disabled = true);
+            const selectedBtn = document.getElementById(`opt-btn-${selectedKey}`);
+            const correctBtn = document.getElementById(`opt-btn-${currentTrainTask.correctKey}`);
+
+            if (isCorrect) {
+                selectedBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                selectedBtn.classList.add('bg-emerald-50');
+            } else {
+                selectedBtn.classList.replace('border-slate-200', 'border-rose-500');
+                selectedBtn.classList.add('bg-rose-50');
+                correctBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                correctBtn.classList.add('bg-emerald-50');
+            }
+
+            showTrainFeedback(isCorrect);
+        }
+
+        function checkTrainNumeric() {
+            if (trainAnswered) return;
+            const inp = document.getElementById('train-num-input');
+            const val = parseFloat(inp.value.replace(',', '.'));
+            if (isNaN(val)) {
+                inp.classList.add('border-rose-400');
+                return;
+            }
+            trainAnswered = true;
+            inp.disabled = true;
+
+            const isCorrect = Math.abs(val - currentTrainTask.correctAnswer) < 1e-6;
+            updateStats(isCorrect);
+
+            if (isCorrect) {
+                inp.classList.replace('border-slate-200', 'border-emerald-500');
+                inp.classList.add('bg-emerald-50', 'text-emerald-900');
+            } else {
+                inp.classList.replace('border-slate-200', 'border-rose-500');
+                inp.classList.add('bg-rose-50', 'text-rose-900');
+            }
+
+            showTrainFeedback(isCorrect);
+        }
+
+        function updateStats(isCorrect) {
+            stats.total++;
+            if (isCorrect) {
+                stats.correct++;
+                stats.streak++;
+            } else {
+                stats.streak = 0;
+            }
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-correct').textContent = stats.correct;
+            document.getElementById('stat-streak').textContent = stats.streak;
+        }
+
+        function showTrainFeedback(isCorrect) {
+            const fb = document.getElementById('train-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = 'mt-6 p-5 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 space-y-2';
+                fb.innerHTML = `
+                    <div class="font-extrabold text-base flex items-center gap-2">
+                        <span>✅ Чудово! Відповідь правильна.</span>
+                    </div>
+                    <div class="text-sm leading-relaxed text-emerald-800">${currentTrainTask.explanation}</div>
+                `;
+            } else {
+                fb.className = 'mt-6 p-5 rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 space-y-2';
+                fb.innerHTML = `
+                    <div class="font-extrabold text-base flex items-center gap-2">
+                        <span>❌ Помилка. Розгляньмо правильне розв'язання:</span>
+                    </div>
+                    <div class="text-sm leading-relaxed text-rose-800">${currentTrainTask.explanation}</div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 5. КОНТРОЛЬНИЙ ТЕСТ (6 ЗАВДАНЬ, 12-БАЛЬНА ШКАЛА)
+        // ==========================================
+        let testQuestions = [];
+        let testUserAnswers = [];
+        let testCurrentIdx = 0;
+
+        function startTest(includeExactWorksheet) {
+            if (includeExactWorksheet) {
+                testQuestions = [
+                    generateType1Task(true),
+                    generateType2Task(true),
+                    generateType3Task(0),
+                    generateType3Task(1),
+                    generateType1Task(false),
+                    generateType2Task(false)
+                ];
+            } else {
+                testQuestions = [
+                    generateType1Task(false),
+                    generateType2Task(false),
+                    generateType3Task(2),
+                    generateType3Task(3),
+                    generateType1Task(false),
+                    generateType3Task(4)
+                ];
+            }
+            testUserAnswers = new Array(testQuestions.length).fill(null);
+            testCurrentIdx = 0;
+
+            document.getElementById('test-start-screen').classList.add('hidden');
+            document.getElementById('test-result-screen').classList.add('hidden');
+            document.getElementById('test-active-screen').classList.remove('hidden');
+
+            renderTestQuestion();
+        }
+
+        function renderTestQuestion() {
+            const q = testQuestions[testCurrentIdx];
+            document.getElementById('test-progress-text').textContent = `Питання ${testCurrentIdx + 1} з ${testQuestions.length}`;
+
+            // Індикатори прогресу
+            const dots = document.getElementById('test-dots');
+            dots.innerHTML = testQuestions.map((_, idx) => {
+                let color = 'bg-slate-200';
+                if (idx === testCurrentIdx) color = 'bg-indigo-600 scale-125';
+                else if (testUserAnswers[idx] !== null && testUserAnswers[idx] !== '') color = 'bg-indigo-300';
+                return `<span class="w-2.5 h-2.5 rounded-full transition-all ${color}"></span>`;
+            }).join('');
+
+            document.getElementById('test-question-container').innerHTML = `
+                <div class="text-xs font-bold uppercase text-indigo-600 mb-2">${q.badge}</div>
+                <div class="text-lg sm:text-xl text-slate-900 leading-relaxed">${q.questionHTML}</div>
+            `;
+
+            const optsContainer = document.getElementById('test-options-container');
+            const savedAns = testUserAnswers[testCurrentIdx];
+
+            if (q.isNumericInput) {
+                optsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Твоя відповідь (число):</label>
+                        <input type="number" id="test-num-input" value="${savedAns !== null ? savedAns : ''}" oninput="saveTestNumeric(this.value)" placeholder="Введи результат обчислення..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none text-lg font-bold">
+                    </div>
+                `;
+            } else {
+                optsContainer.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map(opt => {
+                            const selected = savedAns === opt.key;
+                            return `
+                                <button onclick="saveTestMCQ('${opt.key}')" class="p-4 rounded-xl border-2 ${selected ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'} text-left font-semibold text-slate-800 transition-all flex items-center gap-3">
+                                    <span class="w-8 h-8 rounded-lg ${selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} font-bold flex items-center justify-center shrink-0">${opt.key}</span>
+                                    <span>${opt.html}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('btn-test-prev').disabled = testCurrentIdx === 0;
+            const nextBtn = document.getElementById('btn-test-next');
+            if (testCurrentIdx === testQuestions.length - 1) {
+                nextBtn.textContent = 'Завершити тест ✓';
+                nextBtn.classList.replace('bg-indigo-600', 'bg-emerald-600');
+                nextBtn.classList.replace('hover:bg-indigo-700', 'hover:bg-emerald-700');
+            } else {
+                nextBtn.textContent = 'Далі →';
+                nextBtn.classList.replace('bg-emerald-600', 'bg-indigo-600');
+                nextBtn.classList.replace('hover:bg-emerald-700', 'hover:bg-indigo-700');
+            }
+        }
+
+        function saveTestMCQ(key) {
+            testUserAnswers[testCurrentIdx] = key;
+            renderTestQuestion();
+        }
+
+        function saveTestNumeric(val) {
+            testUserAnswers[testCurrentIdx] = val.trim();
+        }
+
+        function prevTestQuestion() {
+            if (testCurrentIdx > 0) {
+                testCurrentIdx--;
+                renderTestQuestion();
+            }
+        }
+
+        function nextTestQuestion() {
+            if (testCurrentIdx < testQuestions.length - 1) {
+                testCurrentIdx++;
+                renderTestQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            let correctCount = 0;
+            const reviewHTML = testQuestions.map((q, idx) => {
+                const userAns = testUserAnswers[idx];
+                let isCorrect = false;
+                let userDisplay = userAns ? userAns : 'Немає відповіді';
+                let correctDisplay = '';
+
+                if (q.isNumericInput) {
+                    const num = parseFloat((userAns || '').replace(',', '.'));
+                    isCorrect = !isNaN(num) && Math.abs(num - q.correctAnswer) < 1e-6;
+                    correctDisplay = q.correctAnswer;
+                } else {
+                    isCorrect = userAns === q.correctKey;
+                    const foundUser = q.options.find(o => o.key === userAns);
+                    const foundCorrect = q.options.find(o => o.key === q.correctKey);
+                    userDisplay = foundUser ? `${foundUser.key}) ${foundUser.html}` : 'Немає відповіді';
+                    correctDisplay = `${foundCorrect.key}) ${foundCorrect.html}`;
+                }
+
+                if (isCorrect) correctCount++;
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-5 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-400">Завдання ${idx + 1}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isCorrect ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                ${isCorrect ? '✅ Правильно (+2 бали)' : '❌ Помилка (0 балів)'}
+                            </span>
+                        </div>
+                        <div class="text-base font-medium text-slate-900">${q.questionHTML}</div>
+                        <div class="text-xs sm:text-sm pt-2 border-t border-slate-100 flex flex-wrap gap-4">
+                            <div>Твоя відповідь: <b class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userDisplay}</b></div>
+                            ${!isCorrect ? `<div>Правильна відповідь: <b class="text-emerald-700">${correctDisplay}</b></div>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl mt-2 leading-relaxed">
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const grade12 = correctCount * 2; // 6 завдань по 2 бали = 12 балів
+            document.getElementById('test-grade-12').textContent = grade12;
+            document.getElementById('test-summary-text').textContent = `Ти правильно виконав ${correctCount} із ${testQuestions.length} завдань!`;
+            document.getElementById('test-review-list').innerHTML = reviewHTML;
+
+            document.getElementById('test-active-screen').classList.add('hidden');
+            document.getElementById('test-result-screen').classList.remove('hidden');
+        }
+
+        function resetTestUI() {
+            document.getElementById('test-result-screen').classList.add('hidden');
+            document.getElementById('test-start-screen').classList.remove('hidden');
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        window.onload = function() {
+            resizeCanvas();
+            updateSimComparison();
+            nextTrainTask();
+        };
+    </script>
+</body>
+</html>
