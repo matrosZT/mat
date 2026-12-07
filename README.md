@@ -8,4 +8,4 @@
 ### Геометрія
 - [Паралельні площини](https://matroszt.github.io/mat/10/geo/paral_ploshch)
 - [Паралельне проекціювання](https://matroszt.github.io/mat/10/geo/parallel_projection)
-- [Многогранники та їхні властивості при паралельному проекціюванні](https://matroszt.github.io/mat/10/geo))
+- [Многогранники та їхні властивості при паралельному проекціюванні](https://matroszt.github.io/mat/10/geo/mnogogran.html)
