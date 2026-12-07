@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Геометрія 10 клас | Зображення многогранників у стереометрії (§ 6, п. 4 — О. С. Істер)</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter з підтримкою кирилиці -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Бібліотеки для генерації PDF з підтримкою кирилиці -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            scroll-behavior: smooth;
+        }
+
+        /* Геометричний фоновий патерн у шапці */
+        .geo-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px), radial-gradient(#e2e8f0 1px, #f8fafc 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* Анімації та стилі карток */
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+
+        .draggable-card {
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+        }
+
+        .draggable-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .draggable-card.selected-for-tap {
+            ring: 3px;
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            transform: scale(1.02);
+        }
+
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #4f46e5;
+            background-color: #e0e7ff;
+            transform: scale(1.01);
+        }
+
+        /* Кастомні повзунки */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Стилі для друку у PDF як запасний варіант */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #pdf-export-template, #pdf-export-template * {
+                visibility: visible;
+            }
+            #pdf-export-template {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: block !important;
+                background: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Закріплена верхня навігаційна панель -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Лого та назва теми -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 flex items-center justify-center text-white font-bold shadow-md shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">10 клас • Геометрія</span>
+                            <span class="text-xs text-slate-500 hidden sm:inline">§ 6, п. 4 (О. С. Істер, с. 95–97)</span>
+                        </div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Зображення многогранників та їхні властивості</h1>
+                    </div>
+                </div>
+
+                <!-- Поля ПІБ учня та індикатор прогресу -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+                        <input type="text" id="studentName" placeholder="Прізвище та Ім'я учня" 
+                            class="bg-white text-sm px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 w-44 sm:w-52 font-medium text-slate-800"
+                            oninput="updateStudentInfo()">
+                        <input type="text" id="studentClass" placeholder="10-А" 
+                            class="bg-white text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 w-16 sm:w-20 text-center font-semibold text-slate-800"
+                            oninput="updateStudentInfo()">
+                    </div>
+
+                    <!-- Індикатор балів -->
+                    <div class="flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                        <div>
+                            <div class="text-[11px] font-semibold text-emerald-700 uppercase leading-none">Прогрес</div>
+                            <div class="text-sm font-extrabold text-emerald-900"><span id="headerScore">0</span> / <span id="headerMaxScore">20</span> балів</div>
+                        </div>
+                        <div class="w-16 h-2.5 bg-emerald-200 rounded-full overflow-hidden hidden sm:block">
+                            <div id="headerProgressBar" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Швидка навігація по блоках -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar text-xs sm:text-sm font-semibold">
+                <a href="#block1" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 whitespace-nowrap transition">1. 3D-Симуляція многогранників</a>
+                <a href="#block2" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 whitespace-nowrap transition">2. Конструктор ребер (Мал. 6.23–6.26)</a>
+                <a href="#block3" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 whitespace-nowrap transition">3. Drag-and-Drop властивостей</a>
+                <a href="#block4" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 whitespace-nowrap transition">4. Детектор креслень та історія</a>
+                <a href="#report" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 whitespace-nowrap transition">📄 PDF-Звіт</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Вступний банер -->
+    <section class="geo-pattern border-b border-slate-200 py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 card-shadow flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                        <span>🧊 § 6, п. 4 • Зображення просторових фігур у стереометрії (с. 95–97)</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Многогранники та їхні властивості при паралельному проекціюванні</h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Досліджуй, як будуються наочні зображення <strong>тетраедра, прямокутного паралелепіпеда та куба</strong>, визначай видимі та невидимі ребра за правилом світлових променів, виконуй інтерактивні завдання та сформуй <strong>PDF-звіт</strong> із фіксацією всіх твоїх спроб.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <button onclick="openTheoryModal('intro')" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+                        <span>📖</span>
+                        <span>Дізнайся більше: Теорія (с. 95–96)</span>
+                    </button>
+                    <button onclick="openTheoryModal('history')" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-sm transition cursor-pointer">
+                        <span>🏛️</span>
+                        <span>А ще раніше... (Г. Монж, с. 97)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Основний контент -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- ===================================================================== -->
+        <!-- БЛОК 1: 3D-СИМУЛЯЦІЯ «МНОГОГРАННИКИ ТА ПРОМЕНІ СВІТЛА» (С. 95–96) -->
+        <!-- ===================================================================== -->
+        <section id="block1" class="scroll-mt-28 bg-white rounded-3xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="p-5 sm:p-7 border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 via-white to-emerald-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Блок 1 • 3D-Симуляція</span>
+                        <span class="text-xs font-semibold text-slate-500">За зразком Мал. 6.2, 6.21–6.26 (с. 90, 95–96)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Многогранники та промені світла: проекціювання на площину α</h3>
+                </div>
+                <button onclick="openTheoryModal('block1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm transition shrink-0 self-start sm:self-auto cursor-pointer">
+                    <span>💡</span>
+                    <span>Дізнайся більше</span>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <!-- Кнопки вибору многогранника -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-500 mr-1">Обери многогранник:</span>
+                    <button onclick="setPolyhedron('cube')" id="polyBtn-cube" class="poly-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer">Куб (Мал. 6.2, 6.26)</button>
+                    <button onclick="setPolyhedron('parallelepiped')" id="polyBtn-parallelepiped" class="poly-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Прямокутний паралелепіпед (Мал. 6.25)</button>
+                    <button onclick="setPolyhedron('tetrahedron')" id="polyBtn-tetrahedron" class="poly-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Тетраедр (Мал. 6.21–6.24)</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Полотно 3D-симуляції -->
+                    <div class="lg:col-span-8 bg-slate-900 rounded-2xl border border-slate-800 p-2 relative">
+                        <canvas id="canvasPolySim" class="w-full h-[370px] sm:h-[430px] rounded-xl"></canvas>
+                        <div class="mt-2 px-2 flex flex-wrap items-center justify-between text-xs text-slate-300 gap-2">
+                            <span>🔵 Каркас у просторі &nbsp;|&nbsp; 🟢 Паралельна проекція на площині α</span>
+                            <span id="polyLiveStatus" class="text-amber-300 font-semibold">Усі 6 граней куба проектуються у паралелограми</span>
+                        </div>
+                    </div>
+
+                    <!-- Панель керування 3D-симуляцією -->
+                    <div class="lg:col-span-4 space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <span>🧭</span> Керування проекцією та світлом
+                        </h4>
+
+                        <!-- Нахил проектуючих променів l -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="rayAngleSlider" class="font-semibold text-slate-700">Нахил променів <i>l</i> (зсув):</label>
+                                <span id="rayAngleVal" class="font-bold text-indigo-600">25°</span>
+                            </div>
+                            <input type="range" id="rayAngleSlider" min="-50" max="50" value="25" class="w-full" oninput="updatePolySim()">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>-50°</span>
+                                <span>0° (ортогонально α)</span>
+                                <span>+50°</span>
+                            </div>
+                        </div>
+
+                        <!-- Поворот многогранника навколо вертикальної осі -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="polyRotYSlider" class="font-semibold text-slate-700">Поворот у просторі (вісь Z):</label>
+                                <span id="polyRotYVal" class="font-bold text-emerald-600">22°</span>
+                            </div>
+                            <input type="range" id="polyRotYSlider" min="0" max="360" value="22" class="w-full" oninput="updatePolySim()">
+                        </div>
+
+                        <!-- Нахил многогранника -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="polyTiltXSlider" class="font-semibold text-slate-700">Нахил многогранника:</label>
+                                <span id="polyTiltXVal" class="font-bold text-amber-600">12°</span>
+                            </div>
+                            <input type="range" id="polyTiltXSlider" min="-35" max="35" value="12" class="w-full" oninput="updatePolySim()">
+                        </div>
+
+                        <!-- Перемикачі освітлення та проектуючих прямих -->
+                        <div class="space-y-2 pt-1 border-t border-slate-200">
+                            <label class="flex items-center gap-3 cursor-pointer select-none">
+                                <input type="checkbox" id="lightModeToggle" checked onchange="updatePolySim()" class="w-4 h-4 rounded text-indigo-600">
+                                <span class="text-xs sm:text-sm font-semibold text-slate-800">💡 Освітлення з боку спостерігача (пунктир невидимих ребер)</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer select-none">
+                                <input type="checkbox" id="showRaysToggle" checked onchange="updatePolySim()" class="w-4 h-4 rounded text-indigo-600">
+                                <span class="text-xs sm:text-sm font-semibold text-slate-800">📐 Показувати проектуючі прямі <i>l</i></span>
+                            </label>
+                        </div>
+
+                        <!-- 3 Дослідницькі місії -->
+                        <div class="bg-white p-3.5 rounded-xl border border-emerald-200 space-y-2">
+                            <div class="text-xs font-extrabold text-emerald-800 uppercase flex items-center justify-between">
+                                <span>🔬 Дослідницькі місії (3 бали)</span>
+                                <span id="simMissionsBadge" class="text-emerald-600 font-extrabold">0 / 3</span>
+                            </div>
+                            <div id="mission1Card" class="text-xs p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2">
+                                <span id="mission1Icon">⬜</span>
+                                <span><strong>Місія 1:</strong> Обери «Куб» і зміни нахил променів <i>l</i> (≥ 35°), щоб побачити, як усі його грані проектуються у паралелограми.</span>
+                            </div>
+                            <div id="mission2Card" class="text-xs p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2">
+                                <span id="mission2Icon">⬜</span>
+                                <span><strong>Місія 2 (Виродження ребра):</strong> Встанови нахил променів <i>l = 0°</i> і нахил фігури <i>0°</i>, щоб вертикальні бічні ребра куба або паралелепіпеда стали паралельними до <i>l</i> і спроектувалися у <strong>точки</strong>!</span>
+                            </div>
+                            <div id="mission3Card" class="text-xs p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2">
+                                <span id="mission3Icon">⬜</span>
+                                <span><strong>Місія 3:</strong> Обери «Тетраедр», увімкни освітлення спостерігача та поверни фігуру (поворот ≥ 60°), дослідивши зміну видимих та невидимих ребер.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- БЛОК 2: ІНТЕРАКТИВНИЙ ТРЕНАЖЕР «ВИДИМІ ТА НЕВИДИМІ РЕБРА» (МАЛ. 6.23–6.26) -->
+        <!-- ===================================================================== -->
+        <section id="block2" class="scroll-mt-28 bg-white rounded-3xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="p-5 sm:p-7 border-b border-slate-100 bg-gradient-to-r from-amber-50/70 via-white to-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Блок 2 • SVG-Конструктор</span>
+                        <span class="text-xs font-semibold text-slate-500">За зразком Мал. 6.23, 6.24, 6.25, 6.26 (с. 96)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Тренажер «Видимі та невидимі ребра многогранників»</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Клікай по ребрах кожного многогранника, щоб перемкнути лінію між <strong>суцільною</strong> (видиме ребро) та <strong>пунктирною</strong> (невидиме ребро, яке знаходиться в тіні за передніми гранями).
+                    </p>
+                </div>
+                <button onclick="openTheoryModal('block2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm transition shrink-0 self-start sm:self-auto cursor-pointer">
+                    <span>💡</span>
+                    <span>Дізнайся більше</span>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="edgeConstructorGrid">
+                    <!-- Картки 3 многогранників генеруються через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- БЛОК 3: DRAG-AND-DROP «ВЛАСТИВОСТІ ЗОБРАЖЕНЬ МНОГОГРАННИКІВ» -->
+        <!-- ===================================================================== -->
+        <section id="block3" class="scroll-mt-28 bg-white rounded-3xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="p-5 sm:p-7 border-b border-slate-100 bg-gradient-to-r from-emerald-50/70 via-white to-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Блок 3 • Drag-and-Drop</span>
+                        <span class="text-xs font-semibold text-slate-500">Правила зображення многогранників (с. 95–96)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Встанови відповідність: Елемент / умова → Правило зображення</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Перетягни картку ліворуч у відповідну комірку праворуч (на смартфоні чи планшеті можна натиснути на картку, а потім — на потрібну комірку).
+                    </p>
+                </div>
+                <button onclick="openTheoryModal('block3')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm transition shrink-0 self-start sm:self-auto cursor-pointer">
+                    <span>💡</span>
+                    <span>Дізнайся більше</span>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <div class="text-xs sm:text-sm font-semibold text-slate-700" id="dndStatusText">
+                        Зіставлено: 0 з 6 • Спроб перевірки: 0
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetDnD()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition cursor-pointer">
+                            🔄 Скинути
+                        </button>
+                        <button onclick="checkDnD()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+                            ✅ Перевірити відповідність
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-3">1. Елементи та умови проекціювання многогранників:</div>
+                    <div id="dndSourcePool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Генерується через JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-3">2. Геометричні характеристики на стереометричному рисунку:</div>
+                    <div id="dndTargetGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Генерується через JS -->
+                    </div>
+                </div>
+
+                <div id="dndFeedback" class="hidden p-4 rounded-2xl text-sm font-semibold"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- БЛОК 4: ДЕТЕКТОР КРЕСЛЕНЬ ТА ІСТОРИЧНА ДОВІДКА (С. 95–97) -->
+        <!-- ===================================================================== -->
+        <section id="block4" class="scroll-mt-28 bg-white rounded-3xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="p-5 sm:p-7 border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 via-white to-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Блок 4 • Детектор та історія</span>
+                        <span class="text-xs font-semibold text-slate-500">Контроль знань п. 4 та рубрики «А ще раніше...» (с. 95–97)</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Детектор креслень многогранників та історія нарисної геометрії</h3>
+                </div>
+                <button onclick="openTheoryModal('history')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm transition shrink-0 self-start sm:self-auto cursor-pointer">
+                    <span>💡</span>
+                    <span>Дізнайся більше</span>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-5" id="detectorContainer">
+                <!-- Генерується через JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- МОДУЛЬ 5: ПІДСУМКИ ТА ГЕНЕРАЦІЯ PDF-ЗВІТУ -->
+        <!-- ===================================================================== -->
+        <section id="report" class="scroll-mt-28 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/15 pb-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                        <span>📊 Фіксація освітніх результатів</span>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold">Журнал спроб та формування PDF-звіту</h3>
+                    <p class="text-sm text-slate-300 max-w-2xl">
+                        Усі твої спроби, час виконання, проміжні результати та набрані бали автоматично фіксуються в журналі нижче. Завантаж офіційний PDF-файл на комп'ютер або смартфон.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                    <button onclick="generatePDFReport()" id="btnDownloadPDF" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Сформувати та завантажити PDF-звіт</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Зведена статистика учня -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6">
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                    <div class="text-xs text-slate-300">Учень / Клас</div>
+                    <div id="repStudentSummary" class="text-sm sm:text-base font-bold text-white mt-1 truncate">Не вказано</div>
+                </div>
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                    <div class="text-xs text-slate-300">Набрано балів</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1"><span id="repTotalScore">0</span> / <span id="repMaxScore">20</span></div>
+                </div>
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                    <div class="text-xs text-slate-300">Успішність (%)</div>
+                    <div id="repPercent" class="text-lg sm:text-xl font-extrabold text-amber-300 mt-1">0%</div>
+                </div>
+                <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+                    <div class="text-xs text-slate-300">Оцінка (12-бальна НУШ)</div>
+                    <div id="repGrade12" class="text-lg sm:text-xl font-extrabold text-indigo-300 mt-1">1 бал</div>
+                </div>
+            </div>
+
+            <!-- Детальна таблиця спроб -->
+            <div class="bg-white rounded-2xl overflow-hidden text-slate-900 shadow-inner">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                                <th class="py-3 px-4">Блок / Завдання</th>
+                                <th class="py-3 px-4 text-center">Спроб</th>
+                                <th class="py-3 px-4">Зафіксовані проміжні результати (з часом)</th>
+                                <th class="py-3 px-4 text-center">Статус</th>
+                                <th class="py-3 px-4 text-right">Бали</th>
+                            </tr>
+                        </thead>
+                        <tbody id="journalTableBody" class="divide-y divide-slate-100">
+                            <!-- Оновлюється динамічно через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="pdfStatusBanner" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-sm font-semibold text-center"></div>
+        </section>
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>Інтерактивний практикум з геометрії (10 клас) • За матеріалами § 6, п. 4 підручника О. С. Істера (2018, с. 95–97)</div>
+            <div>Підтримка ПК, планшетів та смартфонів • Експорт результатів у PDF</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- МОДАЛЬНЕ ВІКНО «ДІЗНАЙСЯ БІЛЬШЕ» (ТЕОРІЯ ПІДРУЧНИКА ІСТЕРА) -->
+    <!-- ===================================================================== -->
+    <div id="theoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeTheoryModal(event)">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">📘</span>
+                    <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold">Теоретична довідка</h3>
+                </div>
+                <button onclick="forceCloseTheoryModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition cursor-pointer">✕</button>
+            </div>
+            <div id="modalBody" class="p-6 overflow-y-auto space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+                <!-- Контент теорії вставляється через JS -->
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="forceCloseTheoryModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer">
+                    Зрозуміло, повернутися до роботи
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ПРИХОВАНИЙ ШАБЛОН ДЛЯ ГЕНЕРАЦІЇ ОФІЦІЙНОГО PDF-ЗВІТУ З КИРИЛИЦЕЮ -->
+    <!-- ===================================================================== -->
+    <div id="pdf-export-wrapper" style="position: fixed; left: -9999px; top: 0; width: 800px; background: white; color: #0f172a; z-index: -1;">
+        <div id="pdf-export-template" style="padding: 36px; font-family: 'Inter', Arial, sans-serif; background: #ffffff; color: #0f172a;">
+            <!-- Шапка документа -->
+            <div style="border-bottom: 3px solid #4f46e5; padding-bottom: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.05em;">Геометрія • 10 клас • § 6, п. 4 (підручник О. С. Істера, с. 95–97)</div>
+                    <h1 style="font-size: 20px; font-weight: 800; margin: 4px 0; color: #0f172a;">ЗВІТ ПРО ВИКОНАННЯ ІНТЕРАКТИВНОГО ПРАКТИКУМУ</h1>
+                    <div style="font-size: 13px; color: #475569;">Тема: «Зображення просторових фігур у стереометрії: многогранники та їхні властивості»</div>
+                </div>
+                <div style="text-align: right; font-size: 12px; color: #334155;">
+                    <div><strong>Дата:</strong> <span id="pdfDateVal"></span></div>
+                    <div><strong>Час:</strong> <span id="pdfTimeVal"></span></div>
+                </div>
+            </div>
+
+            <!-- Картка учня та оцінки -->
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;">Учень / Учениця:</div>
+                    <div style="font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px;" id="pdfStudentVal">Учень 10 класу</div>
+                    <div style="font-size: 13px; color: #334155; margin-top: 2px;">Клас: <strong id="pdfClassVal">10</strong></div>
+                </div>
+                <div style="display: flex; gap: 16px; text-align: center;">
+                    <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px 16px;">
+                        <div style="font-size: 10px; color: #047857; font-weight: 700; text-transform: uppercase;">Набрано балів</div>
+                        <div style="font-size: 18px; font-weight: 800; color: #065f46;" id="pdfScoreVal">0 / 20</div>
+                    </div>
+                    <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 16px;">
+                        <div style="font-size: 10px; color: #4338ca; font-weight: 700; text-transform: uppercase;">Оцінка (12-б.)</div>
+                        <div style="font-size: 18px; font-weight: 800; color: #312e81;" id="pdfGradeVal">1</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таблиця результатів у PDF -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 24px;">
+                <thead>
+                    <tr style="background: #e2e8f0; color: #1e293b;">
+                        <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">№ та назва завдання</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center; width: 65px;">Спроб</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">Зафіксовані проміжні результати</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center; width: 95px;">Статус</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; width: 70px;">Бали</th>
+                    </tr>
+                </thead>
+                <tbody id="pdfTableBody">
+                    <!-- Заповнюється при генерації PDF -->
+                </tbody>
+            </table>
+
+            <!-- Підпис / примітка -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b;">
+                <div>Сформовано автоматично в інтерактивному середовищі «Геометрія 10 клас (§ 6)»</div>
+                <div>Підпис вчителя: ______________________</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ЛОГІКА ДОДАТКУ -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. ГЛОБАЛЬНИЙ СТАН УЧНЯ ТА ЖУРНАЛУ СПРОБ (МАКСИМУМ 20 БАЛІВ)
+        // =========================================================================
+        function getTimeStamp() {
+            return new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        const state = {
+            studentName: '',
+            studentClass: '',
+            // Бали:
+            // block1 (3D-симуляція, 3 місії): 3 бали
+            // block2 (Конструктор ребер: Тетраедр, Паралелепіпед, Куб): 6 балів (по 2 за фігуру)
+            // block3 (Drag-and-Drop властивостей многогранників): 6 балів (по 1 за пару)
+            // block4 (Детектор креслень та історія, 5 питань): 5 балів (по 1 за питання)
+            // Всього = 20 балів
+            records: {
+                block1: {
+                    title: '1. 3D-Симуляція: Многогранники та промені світла (3 місії)',
+                    attempts: 0,
+                    missions: [false, false, false],
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 3
+                },
+                block2_tetra: {
+                    title: '2.1. Конструктор ребер: Тетраедр DABC (Мал. 6.23)',
+                    attempts: 0,
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 2
+                },
+                block2_para: {
+                    title: '2.2. Конструктор ребер: Прямокутний паралелепіпед (Мал. 6.25)',
+                    attempts: 0,
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 2
+                },
+                block2_cube: {
+                    title: '2.3. Конструктор ребер: Куб ABCDA₁B₁C₁D₁ (Мал. 6.26)',
+                    attempts: 0,
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 2
+                },
+                block3: {
+                    title: '3. Drag-and-Drop: Властивості зображень многогранників',
+                    attempts: 0,
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 6
+                },
+                block4: {
+                    title: '4. Детектор креслень многогранників та історія (Г. Монж)',
+                    attempts: 0,
+                    history: [],
+                    completed: false,
+                    score: 0,
+                    maxScore: 5
+                }
+            }
+        };
+
+        function updateStudentInfo() {
+            state.studentName = document.getElementById('studentName').value.trim();
+            state.studentClass = document.getElementById('studentClass').value.trim();
+            refreshJournalUI();
+        }
+
+        function calculateTotalScore() {
+            let total = 0;
+            let max = 0;
+            for (const key in state.records) {
+                total += state.records[key].score;
+                max += state.records[key].maxScore;
+            }
+            return { total, max };
+        }
+
+        function refreshJournalUI() {
+            const { total, max } = calculateTotalScore();
+            const percent = Math.round((total / max) * 100);
+            const grade12 = Math.max(1, Math.round((total / max) * 12));
+
+            document.getElementById('headerScore').textContent = total;
+            document.getElementById('headerMaxScore').textContent = max;
+            document.getElementById('headerProgressBar').style.width = `${percent}%`;
+
+            const nameDisplay = state.studentName || 'Прізвище та Ім’я не вказано';
+            const classDisplay = state.studentClass ? ` (${state.studentClass})` : '';
+            document.getElementById('repStudentSummary').textContent = nameDisplay + classDisplay;
+            document.getElementById('repTotalScore').textContent = total;
+            document.getElementById('repMaxScore').textContent = max;
+            document.getElementById('repPercent').textContent = `${percent}%`;
+            document.getElementById('repGrade12').textContent = `${grade12} б.`;
+
+            const tbody = document.getElementById('journalTableBody');
+            tbody.innerHTML = '';
+
+            Object.values(state.records).forEach(rec => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+
+                const statusBadge = rec.completed
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Виконано</span>`
+                    : (rec.attempts > 0
+                        ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">У процесі</span>`
+                        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Не розпочато</span>`);
+
+                const historyText = rec.history.length > 0
+                    ? rec.history.slice(-3).join(' | ')
+                    : '<span class="text-slate-400 italic">Спроб ще не зафіксовано</span>';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-800">${rec.title}</td>
+                    <td class="py-3 px-4 text-center font-bold text-indigo-600">${rec.attempts}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${historyText}</td>
+                    <td class="py-3 px-4 text-center">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-slate-900">${rec.score} / ${rec.maxScore}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // =========================================================================
+        // 2. МОДАЛЬНІ ВІКНА ТЕОРІЇ («ДІЗНАЙСЯ БІЛЬШЕ» ЗА § 6, П. 4 ПІДРУЧНИКА ІСТЕРА)
+        // =========================================================================
+        const theoryContent = {
+            intro: {
+                title: '§ 6, п. 4. Зображення просторових фігур у стереометрії (с. 95–96)',
+                html: `
+                    <p>Властивості паралельного проекціювання та способи зображення плоских фігур допомагають отримати наочні зображення просторових фігур, зокрема <strong>многогранників</strong>.</p>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 text-sm text-indigo-950">
+                        <div class="font-bold">Основний принцип побудови зображення многогранника:</div>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li>Зображення многогранника складають із зображень його ребер, побудованих за допомогою паралельного проекціювання.</li>
+                            <li><strong>Видимі ребра</strong> многогранника зображують <strong>суцільною лінією</strong>, а <strong>невидимі</strong> — <strong>пунктиром</strong>.</li>
+                            <li><strong>Правило світлових променів (с. 95):</strong> Уявімо, що з боку спостерігача паралельно напряму проекціювання падає яскраве світло. Ребра, які належать освітленій частині многогранника, є <em>видимими</em>, а ті, які належать неосвітленій частині, — <em>невидимими</em>.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            block1: {
+                title: 'Властивості паралельного проекціювання та каркаси многогранників (с. 90, 95)',
+                html: `
+                    <p class="text-sm text-slate-700">Повертаючись до <strong>Мал. 6.2 (с. 90–91)</strong>, де дротяний каркас куба освітлюється проектором перед екраном:</p>
+                    <ul class="list-disc pl-5 space-y-2 text-sm text-slate-800">
+                        <li>Грань куба, яка є квадратом, проектується у <strong>паралелограм</strong> (сусідні сторони якого не обов’язково рівні й не утворюють прямого кута).</li>
+                        <li><strong>Зберігаються:</strong> прямолінійність, паралельність ребер, відношення довжин паралельних ребер (середні точки ребер проектуються в середини проекцій ребер).</li>
+                        <li><strong>Виродження ребра:</strong> Якщо ребро многогранника паралельне проектуючій прямій <em>l</em>, то його паралельною проекцією на площину α є <strong>точка</strong> (проте таке зображення не є наочним).</li>
+                    </ul>
+                `
+            },
+            block2: {
+                title: 'Правила зображення тетраедра, паралелепіпеда та куба (Мал. 6.21–6.26)',
+                html: `
+                    <div class="space-y-3 text-sm text-slate-800">
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                            <strong>1. Тетраедр (Мал. 6.21–6.24, с. 95–96):</strong><br>
+                            Проекціями чотирьох його вершин є 4 точки, а проекціями шести ребер — 6 відрізків. Напрям проекціювання обирають так, щоб він не був паралельним жодному з ребер.<br>
+                            • На <strong>Мал. 6.23</strong> видимі дві грані, а одне заднє ребро основи (<em>AC</em>) зображене пунктиром.<br>
+                            • На <strong>Мал. 6.24</strong> (вигляд «зверху») три внутрішні ребра (<em>AB, BC, BD</em>) знаходяться за верхніми гранями і зображені пунктиром.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <strong>2. Прямокутний паралелепіпед (Мал. 6.25) і куб (Мал. 6.26):</strong><br>
+                            Усі грані прямокутного паралелепіпеда — прямокутники, а куба — квадрати, тому проекціями всіх 6 граней є <strong>паралелограми</strong>.<br>
+                            • Для наочності передню грань (<em>AA₁B₁B</em>) і протилежну їй задню грань (<em>DD₁C₁C</em>) прямокутного паралелепіпеда прийнято зображувати <strong>прямокутниками</strong>, а куба — <strong>квадратами</strong>.<br>
+                            • Три ребра, що сходяться у задній нижній вершині <em>D</em> (а саме <em>AD, CD, DD₁</em>), є невидимими й зображуються <strong>пунктиром</strong>.
+                        </div>
+                    </div>
+                `
+            },
+            block3: {
+                title: 'Узагальнення властивостей зображень многогранників (с. 95–96)',
+                html: `
+                    <ul class="space-y-2 text-sm text-slate-800">
+                        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>Передня грань куба (AA₁B₁B):</strong> зображується <em>квадратом</em> (Мал. 6.26).</li>
+                        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>Бічні та верхня/нижня грані куба:</strong> зображуються <em>паралелограмами</em>.</li>
+                        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>Передня грань прямокутного паралелепіпеда (AA₁B₁B):</strong> зображується <em>прямокутником</em> (Мал. 6.25).</li>
+                        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>Невидимі ребра (у тіні від променів спостерігача):</strong> зображуються <em>пунктирною лінією</em>.</li>
+                        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>Напрям проекціювання тетраедра:</strong> не повинен бути паралельним жодному з його ребер, інакше ребро спроектується в точку.</li>
+                    </ul>
+                `
+            },
+            history: {
+                title: 'А ще раніше... Нарисна геометрія та Гаспар Монж (с. 97)',
+                html: `
+                    <p><strong>Нарисна геометрія</strong> — розділ геометрії, у якому геометричні властивості предметів, що нас оточують, вивчають за допомогою зображення їх на площині або на будь-якій іншій поверхні.</p>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 text-sm text-amber-950">
+                        <p><strong>Творець науки — Гаспар Монж (1746–1818):</strong> французький учений, інженер і політичний діяч. У <strong>1799 році</strong> вийшла друком його головна праця <em>«Нарисна геометрія»</em>, де викладено метод проекціювання предметів на дві взаємно перпендикулярні площини.</p>
+                        <p><strong>Історичні факти зі стор. 97:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Стародавні єгиптяни вміли правильно передавати форму й розміри зведених ними пірамід і храмів.</li>
+                            <li>За біблійним переказом, під час зведення <strong>храму Соломона в Єрусалимі</strong> (близько 3 тис. років тому) не було чутно ані тесла, ані молота — складні за формою камені обтісували на рудниках за заздалегідь виконаними кресленнями.</li>
+                            <li>У галузі теорії зображень працювали <strong>Леонардо да Вінчі, Альбрехт Дюрер, Блез Паскаль</strong>, а винахідники <strong>І. П. Кулібін</strong> та <strong>І. І. Ползунов</strong> виконували креслення за правилами прямокутного проекціювання ще до появи праці Монжа.</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        function openTheoryModal(key) {
+            const data = theoryContent[key] || theoryContent.intro;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalBody').innerHTML = data.html;
+            document.getElementById('theoryModal').classList.remove('hidden');
+        }
+
+        function closeTheoryModal(e) {
+            if (e.target.id === 'theoryModal') forceCloseTheoryModal();
+        }
+
+        function forceCloseTheoryModal() {
+            document.getElementById('theoryModal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 3. БЛОК 1: 3D-СИМУЛЯЦІЯ «МНОГОГРАННИКИ ТА ПРОМЕНІ СВІТЛА» (HTML5 CANVAS)
+        // =========================================================================
+        let currentPolyhedron = 'cube';
+
+        function setPolyhedron(type) {
+            currentPolyhedron = type;
+            document.querySelectorAll('.poly-btn').forEach(btn => {
+                btn.className = 'poly-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+            });
+            document.getElementById(`polyBtn-${type}`).className = 'poly-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+            updatePolySim();
+        }
+
+        function updatePolySim() {
+            const canvas = document.getElementById('canvasPolySim');
+            const ctx = canvas.getContext('2d');
+
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+
+            const rayDeg = parseFloat(document.getElementById('rayAngleSlider').value);
+            const rotZDeg = parseFloat(document.getElementById('polyRotYSlider').value);
+            const tiltXDeg = parseFloat(document.getElementById('polyTiltXSlider').value);
+            const lightMode = document.getElementById('lightModeToggle').checked;
+            const showRays = document.getElementById('showRaysToggle').checked;
+
+            document.getElementById('rayAngleVal').textContent = `${rayDeg}°`;
+            document.getElementById('polyRotYVal').textContent = `${rotZDeg}°`;
+            document.getElementById('polyTiltXVal').textContent = `${tiltXDeg}°`;
+
+            // Перевірка 3 дослідницьких місій
+            const rec1 = state.records.block1;
+            let updatedMission = false;
+
+            if (!rec1.missions[0] && currentPolyhedron === 'cube' && Math.abs(rayDeg) >= 35) {
+                rec1.missions[0] = true;
+                rec1.attempts++;
+                rec1.history.push(`[${getTimeStamp()}] Місія 1 (грані куба → паралелограми)`);
+                updatedMission = true;
+            }
+            if (!rec1.missions[1] && (currentPolyhedron === 'cube' || currentPolyhedron === 'parallelepiped') && rayDeg === 0 && tiltXDeg === 0) {
+                rec1.missions[1] = true;
+                rec1.attempts++;
+                rec1.history.push(`[${getTimeStamp()}] Місія 2 (виродження вертикальних ребер у точки)`);
+                updatedMission = true;
+            }
+            if (!rec1.missions[2] && currentPolyhedron === 'tetrahedron' && lightMode && rotZDeg >= 60) {
+                rec1.missions[2] = true;
+                rec1.attempts++;
+                rec1.history.push(`[${getTimeStamp()}] Місія 3 (дослідження ребер тетраедра)`);
+                updatedMission = true;
+            }
+
+            if (updatedMission) {
+                const done = rec1.missions.filter(Boolean).length;
+                rec1.score = done;
+                rec1.completed = (done === 3);
+                document.getElementById('simMissionsBadge').textContent = `${done} / 3`;
+                ['mission1', 'mission2', 'mission3'].forEach((m, idx) => {
+                    if (rec1.missions[idx]) {
+                        document.getElementById(`${m}Card`).className = 'text-xs p-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-950 flex items-start gap-2 font-medium';
+                        document.getElementById(`${m}Icon`).textContent = '✅';
+                    }
+                });
+                refreshJournalUI();
+            }
+
+            // Очищення фону
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            const planeCenterX = W * 0.52;
+            const planeCenterY = H * 0.77;
+            const scale = Math.min(W, H) * 0.22;
+
+            // Площина проекції α
+            const pw = W * 0.39;
+            const ph = H * 0.14;
+            const skew = 48;
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(planeCenterX - pw + skew, planeCenterY - ph);
+            ctx.lineTo(planeCenterX + pw + skew, planeCenterY - ph);
+            ctx.lineTo(planeCenterX + pw - skew, planeCenterY + ph);
+            ctx.lineTo(planeCenterX - pw - skew, planeCenterY + ph);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'italic bold 15px Inter, sans-serif';
+            ctx.fillText('α (площина проекції)', planeCenterX - pw - skew + 12, planeCenterY + ph - 10);
+
+            // Напрям проектуючої прямої l
+            const lShiftX = Math.tan((rayDeg * Math.PI) / 180) * 0.85;
+            const lShiftY = (rayDeg === 0 && tiltXDeg === 0) ? 0 : 0.18;
+
+            // Малюємо пряму l ліворуч
+            const lBaseX = W * 0.13;
+            const lBaseY = planeCenterY + 8;
+            const lTopX = lBaseX - lShiftX * 145;
+            const lTopY = H * 0.22;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(lTopX, lTopY);
+            ctx.lineTo(lBaseX, lBaseY);
+            ctx.stroke();
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(lBaseX, lBaseY);
+            ctx.lineTo(lBaseX + (lBaseX - lTopX) * 0.2, lBaseY + 32);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(lBaseX, lBaseY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'italic bold 16px Inter, sans-serif';
+            ctx.fillText('l', lTopX - 15, lTopY + 14);
+
+            // Обертання 3D точок
+            const rotZ = (rotZDeg * Math.PI) / 180;
+            const tiltX = (tiltXDeg * Math.PI) / 180;
+
+            function transform3D(px, py, pz) {
+                // Поворот навколо Z
+                const x1 = px * Math.cos(rotZ) - py * Math.sin(rotZ);
+                const y1 = px * Math.sin(rotZ) + py * Math.cos(rotZ);
+                const z1 = pz;
+                // Нахил навколо X
+                const y2 = y1 * Math.cos(tiltX) - z1 * Math.sin(tiltX);
+                const z2 = y1 * Math.sin(tiltX) + z1 * Math.cos(tiltX);
+                return { x: x1, y: y2, z: z2 };
+            }
+
+            function toScreen(pt) {
+                return {
+                    x: planeCenterX + (pt.x + pt.y * 0.35) * scale,
+                    y: planeCenterY + (pt.y * 0.32 - pt.z * 0.95) * scale
+                };
+            }
+
+            function projectOnAlpha(pt) {
+                return {
+                    x: pt.x + pt.z * lShiftX,
+                    y: pt.y + pt.z * lShiftY,
+                    z: 0
+                };
+            }
+
+            // Побудова вершин, ребер і граней многогранника
+            let rawVerts = [];
+            let faces = []; // індекси вершин у порядку обходу проти годинникової стрілки (назовні)
+            let labels = [];
+            const baseZ = 2.05;
+
+            if (currentPolyhedron === 'cube' || currentPolyhedron === 'parallelepiped') {
+                const sx = currentPolyhedron === 'cube' ? 0.52 : 0.76;
+                const sy = currentPolyhedron === 'cube' ? 0.52 : 0.44;
+                const sz = currentPolyhedron === 'cube' ? 0.52 : 0.48;
+                rawVerts = [
+                    [-sx, -sy, -sz], [sx, -sy, -sz], [sx, sy, -sz], [-sx, sy, -sz], // 0:A, 1:B, 2:C, 3:D
+                    [-sx, -sy,  sz], [sx, -sy,  sz], [sx, sy,  sz], [-sx, sy,  sz]  // 4:A1, 5:B1, 6:C1, 7:D1
+                ];
+                labels = ['A', 'B', 'C', 'D', 'A₁', 'B₁', 'C₁', 'D₁'];
+                // Грані з нормалями назовні
+                faces = [
+                    [3, 2, 1, 0], // нижня ABCD
+                    [4, 5, 6, 7], // верхня A1B1C1D1
+                    [0, 1, 5, 4], // передня AA1B1B
+                    [2, 3, 7, 6], // задня CC1D1D
+                    [1, 2, 6, 5], // права BB1C1C
+                    [3, 0, 4, 7]  // ліва DD1A1A
+                ];
+            } else {
+                // Тетраедр A, B, C в основі, D зверху
+                const r = 0.72;
+                rawVerts = [
+                    [-r * 0.85,  r * 0.45, -0.45], // A
+                    [ r * 0.15,  r * 0.85, -0.45], // B
+                    [ r * 0.90, -0.35,     -0.45], // C
+                    [ 0.0,       0.05,      0.75]  // D
+                ];
+                labels = ['A', 'B', 'C', 'D'];
+                faces = [
+                    [0, 2, 1], // основа ABC (нормаль вниз)
+                    [0, 1, 3], // передня ліва ABD
+                    [1, 2, 3], // передня права BCD
+                    [2, 0, 3]  // задня CAD
+                ];
+            }
+
+            const verts3D = rawVerts.map(v => {
+                const t = transform3D(v[0], v[1], v[2]);
+                return { x: t.x, y: t.y, z: t.z + baseZ };
+            });
+
+            // Визначення видимості граней для спостерігача (вектор погляду приблизно (0, -1, 0.45))
+            const viewVec = { x: 0.25, y: -1.0, z: 0.48 };
+            const visibleEdgesSet = new Set();
+            const allEdgesMap = new Map();
+
+            faces.forEach(face => {
+                const p0 = verts3D[face[0]];
+                const p1 = verts3D[face[1]];
+                const p2 = verts3D[face[2]];
+                const u = { x: p1.x - p0.x, y: p1.y - p0.y, z: p1.z - p0.z };
+                const v = { x: p2.x - p0.x, y: p2.y - p0.y, z: p2.z - p0.z };
+                // Векторний добуток u x v (нормаль назовні)
+                const nx = u.y * v.z - u.z * v.y;
+                const ny = u.z * v.x - u.x * v.z;
+                const nz = u.x * v.y - u.y * v.x;
+                const dot = nx * viewVec.x + ny * viewVec.y + nz * viewVec.z;
+                const isFaceVisible = dot > 0;
+
+                for (let k = 0; k < face.length; k++) {
+                    const a = face[k];
+                    const b = face[(k + 1) % face.length];
+                    const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+                    allEdgesMap.set(key, [a, b]);
+                    if (isFaceVisible) {
+                        visibleEdgesSet.add(key);
+                    }
+                }
+            });
+
+            const proj3D = verts3D.map(projectOnAlpha);
+            const scr3D = verts3D.map(toScreen);
+            const scrProj = proj3D.map(toScreen);
+
+            // 1. Проектуючі прямі l
+            if (showRays) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([4, 4]);
+                for (let i = 0; i < scr3D.length; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(scr3D[i].x, scr3D[i].y);
+                    ctx.lineTo(scrProj[i].x, scrProj[i].y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 2. Проекція многогранника на площині α
+            allEdgesMap.forEach(([a, b], key) => {
+                const isVis = !lightMode || visibleEdgesSet.has(key);
+                ctx.save();
+                ctx.strokeStyle = isVis ? '#34d399' : 'rgba(52, 211, 153, 0.55)';
+                ctx.lineWidth = isVis ? 3 : 2;
+                if (!isVis) ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(scrProj[a].x, scrProj[a].y);
+                ctx.lineTo(scrProj[b].x, scrProj[b].y);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 3. Оригінальний каркас у просторі
+            allEdgesMap.forEach(([a, b], key) => {
+                const isVis = !lightMode || visibleEdgesSet.has(key);
+                ctx.save();
+                ctx.strokeStyle = isVis ? '#60a5fa' : 'rgba(96, 165, 250, 0.55)';
+                ctx.lineWidth = isVis ? 3 : 2;
+                if (!isVis) ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(scr3D[a].x, scr3D[a].y);
+                ctx.lineTo(scr3D[b].x, scr3D[b].y);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Вершини та їх позначення
+            for (let i = 0; i < scr3D.length; i++) {
+                ctx.fillStyle = '#93c5fd';
+                ctx.beginPath(); ctx.arc(scr3D[i].x, scr3D[i].y, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(labels[i] + '₀', scr3D[i].x + 5, scr3D[i].y - 4);
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.beginPath(); ctx.arc(scrProj[i].x, scrProj[i].y, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillText(labels[i], scrProj[i].x + 5, scrProj[i].y + 11);
+            }
+
+            // Живий статус у підвалі canvas
+            const liveStatus = document.getElementById('polyLiveStatus');
+            if ((currentPolyhedron === 'cube' || currentPolyhedron === 'parallelepiped') && rayDeg === 0 && tiltXDeg === 0) {
+                liveStatus.textContent = '⚠️ Вертикальні ребра паралельні l ⇒ вони вироджуються у точки на площині α!';
+            } else if (currentPolyhedron === 'cube') {
+                liveStatus.textContent = 'Куб: усі 6 квадратних граней проектуються у паралелограми';
+            } else if (currentPolyhedron === 'parallelepiped') {
+                liveStatus.textContent = 'Прямокутний паралелепіпед: грані проектуються у паралелограми (Мал. 6.25)';
+            } else {
+                liveStatus.textContent = 'Тетраедр: 4 вершини → 4 точки, 6 ребер → 6 відрізків (Мал. 6.21–6.24)';
+            }
+        }
+
+        // =========================================================================
+        // 4. БЛОК 2: SVG-КОНСТРУКТОР «ВИДИМІ ТА НЕВИДИМІ РЕБРА» (МАЛ. 6.23–6.26)
+        // =========================================================================
+        const polyConstructors = [
+            {
+                key: 'block2_tetra',
+                title: '1. Тетраедр DABC (Мал. 6.23)',
+                subtitle: 'Видимі дві бічні грані DAB і DBC. Познач невидиме заднє ребро пунктиром!',
+                verts: {
+                    A: [30, 145],
+                    B: [135, 175],
+                    C: [230, 138],
+                    D: [110, 28]
+                },
+                edges: [
+                    { id: 'AB', u: 'A', v: 'B', hidden: false },
+                    { id: 'BC', u: 'B', v: 'C', hidden: false },
+                    { id: 'AC', u: 'A', v: 'C', hidden: true },
+                    { id: 'DA', u: 'D', v: 'A', hidden: false },
+                    { id: 'DB', u: 'D', v: 'B', hidden: false },
+                    { id: 'DC', u: 'D', v: 'C', hidden: false }
+                ]
+            },
+            {
+                key: 'block2_para',
+                title: '2. Прямокутний паралелепіпед (Мал. 6.25)',
+                subtitle: 'Передня грань AA₁B₁B — прямокутник. Познач 3 невидимі ребра пунктиром!',
+                verts: {
+                    A: [35, 165],
+                    B: [185, 165],
+                    C: [235, 130],
+                    D: [85, 130],
+                    A1: [35, 65],
+                    B1: [185, 65],
+                    C1: [235, 30],
+                    D1: [85, 30]
+                },
+                edges: [
+                    { id: 'AB', u: 'A', v: 'B', hidden: false },
+                    { id: 'BC', u: 'B', v: 'C', hidden: false },
+                    { id: 'CD', u: 'C', v: 'D', hidden: true },
+                    { id: 'DA', u: 'D', v: 'A', hidden: true },
+                    { id: 'A1B1', u: 'A1', v: 'B1', hidden: false },
+                    { id: 'B1C1', u: 'B1', v: 'C1', hidden: false },
+                    { id: 'C1D1', u: 'C1', v: 'D1', hidden: false },
+                    { id: 'D1A1', u: 'D1', v: 'A1', hidden: false },
+                    { id: 'AA1', u: 'A', v: 'A1', hidden: false },
+                    { id: 'BB1', u: 'B', v: 'B1', hidden: false },
+                    { id: 'CC1', u: 'C', v: 'C1', hidden: false },
+                    { id: 'DD1', u: 'D', v: 'D1', hidden: true }
+                ]
+            },
+            {
+                key: 'block2_cube',
+                title: '3. Куб ABCDA₁B₁C₁D₁ (Мал. 6.26)',
+                subtitle: 'Передня грань AA₁B₁B — квадрат. Перемкни невидимі ребра у пунктир!',
+                verts: {
+                    A: [45, 175],
+                    B: [155, 175],
+                    C: [205, 135],
+                    D: [95, 135],
+                    A1: [45, 65],
+                    B1: [155, 65],
+                    C1: [205, 25],
+                    D1: [95, 25]
+                },
+                edges: [
+                    { id: 'AB', u: 'A', v: 'B', hidden: false },
+                    { id: 'BC', u: 'B', v: 'C', hidden: false },
+                    { id: 'CD', u: 'C', v: 'D', hidden: true },
+                    { id: 'DA', u: 'D', v: 'A', hidden: true },
+                    { id: 'A1B1', u: 'A1', v: 'B1', hidden: false },
+                    { id: 'B1C1', u: 'B1', v: 'C1', hidden: false },
+                    { id: 'C1D1', u: 'C1', v: 'D1', hidden: false },
+                    { id: 'D1A1', u: 'D1', v: 'A1', hidden: false },
+                    { id: 'AA1', u: 'A', v: 'A1', hidden: false },
+                    { id: 'BB1', u: 'B', v: 'B1', hidden: false },
+                    { id: 'CC1', u: 'C', v: 'C1', hidden: false },
+                    { id: 'DD1', u: 'D', v: 'D1', hidden: true }
+                ]
+            }
+        ];
+
+        // Стан користувача для кожного ребра (false = суцільне, true = пунктирне)
+        const userEdgeStates = {};
+        polyConstructors.forEach(p => {
+            userEdgeStates[p.key] = {};
+            p.edges.forEach(e => {
+                userEdgeStates[p.key][e.id] = false; // спочатку всі суцільні
+            });
+        });
+
+        function renderEdgeConstructors() {
+            const grid = document.getElementById('edgeConstructorGrid');
+            grid.innerHTML = '';
+
+            polyConstructors.forEach(poly => {
+                const rec = state.records[poly.key];
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3';
+
+                // Побудова SVG-ребер
+                const edgesSvg = poly.edges.map(e => {
+                    const [x1, y1] = poly.verts[e.u];
+                    const [x2, y2] = poly.verts[e.v];
+                    const isDashed = userEdgeStates[poly.key][e.id];
+                    return `
+                        <g class="cursor-pointer group" onclick="toggleEdgeStyle('${poly.key}', '${e.id}')">
+                            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="14"/>
+                            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                                stroke="${isDashed ? '#6366f1' : '#0f172a'}"
+                                stroke-width="2.8"
+                                stroke-linecap="round"
+                                ${isDashed ? 'stroke-dasharray="7,5"' : ''}
+                                class="group-hover:stroke-amber-600 transition-colors"/>
+                        </g>
+                    `;
+                }).join('');
+
+                // Підписи вершин
+                const vertsSvg = Object.entries(poly.verts).map(([name, [vx, vy]]) => {
+                    const dispName = name.replace('1', '₁');
+                    const dx = vx < 100 ? -16 : 6;
+                    const dy = vy < 80 ? -5 : 13;
+                    return `
+                        <circle cx="${vx}" cy="${vy}" r="3.2" fill="#0f172a"/>
+                        <text x="${vx + dx}" y="${vy + dy}" font-size="12" font-weight="bold" fill="#1e293b">${dispName}</text>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-extrabold text-slate-900 text-sm">${poly.title}</h4>
+                            <span id="status_${poly.key}" class="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                                ${rec.completed ? '✅ 2/2 б.' : `Спроб: ${rec.attempts}`}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-snug">${poly.subtitle}</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 p-2 flex flex-col items-center">
+                        <svg viewBox="0 0 265 200" class="w-full max-w-[265px] h-auto select-none">
+                            ${edgesSvg}
+                            ${vertsSvg}
+                        </svg>
+                        <div class="text-[11px] text-slate-400 mt-1">Натисни на ребро, щоб змінити: суцільне ↔ пунктир</div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <button onclick="checkEdgeConstructor('${poly.key}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                            Перевірити креслення
+                        </button>
+                        <div id="fb_${poly.key}" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleEdgeStyle(polyKey, edgeId) {
+            userEdgeStates[polyKey][edgeId] = !userEdgeStates[polyKey][edgeId];
+            renderEdgeConstructors();
+        }
+
+        function checkEdgeConstructor(polyKey) {
+            const poly = polyConstructors.find(p => p.key === polyKey);
+            const rec = state.records[polyKey];
+            const fb = document.getElementById(`fb_${polyKey}`);
+
+            rec.attempts++;
+            let errors = 0;
+            let dashedCount = 0;
+            poly.edges.forEach(e => {
+                const userVal = userEdgeStates[polyKey][e.id];
+                if (userVal) dashedCount++;
+                if (userVal !== e.hidden) errors++;
+            });
+
+            if (errors === 0) {
+                rec.completed = true;
+                rec.score = rec.maxScore;
+                rec.history.push(`[${getTimeStamp()}] Спроба ${rec.attempts}: креслення вірне (2/2 б.)`);
+                fb.innerHTML = '🎉 <strong>Бездоганно!</strong> Усі видимі (суцільні) та невидимі (пунктирні) ребра визначено правильно!';
+                fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 block';
+            } else {
+                rec.history.push(`[${getTimeStamp()}] Спроба ${rec.attempts}: помилок — ${errors} (пунктирних: ${dashedCount})`);
+                fb.innerHTML = `❌ <strong>Є помилки (${errors}).</strong> Підказка: у тетраедра (Мал. 6.23) невидиме 1 заднє ребро (<em>AC</em>), а у паралелепіпеда та куба (Мал. 6.25–6.26) — 3 ребра, що сходяться у вершині <em>D</em>.`;
+                fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-300 block';
+            }
+
+            document.getElementById(`status_${polyKey}`).textContent = rec.completed ? '✅ 2/2 б.' : `Спроб: ${rec.attempts}`;
+            refreshJournalUI();
+        }
+
+        // =========================================================================
+        // 5. БЛОК 3: DRAG-AND-DROP «ВЛАСТИВОСТІ ЗОБРАЖЕНЬ МНОГОГРАННИКІВ»
+        // =========================================================================
+        const dndPairs = [
+            {
+                id: 'm1',
+                sourceTitle: 'Передня та задня грані куба на зображенні (Мал. 6.26)',
+                targetTitle: 'Прийнято зображувати квадратами для наочності рисунка'
+            },
+            {
+                id: 'm2',
+                sourceTitle: 'Бічні, верхня та нижня грані куба (Мал. 6.26)',
+                targetTitle: 'Зображуються паралелограмами (не квадратами)'
+            },
+            {
+                id: 'm3',
+                sourceTitle: 'Передня грань прямокутного паралелепіпеда (Мал. 6.25)',
+                targetTitle: 'Прийнято зображувати прямокутником'
+            },
+            {
+                id: 'm4',
+                sourceTitle: 'Ребра многогранника в неосвітленій частині (у тіні)',
+                targetTitle: 'Вважаються невидимими та зображуються пунктирною лінією'
+            },
+            {
+                id: 'm5',
+                sourceTitle: 'Напрям проекціювання тетраедра (Мал. 6.21–6.22)',
+                targetTitle: 'Обирають так, щоб він не був паралельним жодному з ребер тетраедра'
+            },
+            {
+                id: 'm6',
+                sourceTitle: 'Проекція 4 вершин і 6 ребер тетраедра на площину α',
+                targetTitle: 'Чотири точки та шість відрізків, що сполучають ці точки'
+            }
+        ];
+
+        let dndPlacements = {};
+        let selectedTapSourceId = null;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        let shuffledSources = shuffleArray(dndPairs);
+
+        function renderDnD() {
+            const pool = document.getElementById('dndSourcePool');
+            const grid = document.getElementById('dndTargetGrid');
+            pool.innerHTML = '';
+            grid.innerHTML = '';
+
+            const placedSourceIds = new Set(Object.values(dndPlacements));
+
+            shuffledSources.forEach(item => {
+                if (placedSourceIds.has(item.id)) return;
+                const card = document.createElement('div');
+                card.className = `draggable-card bg-white p-3.5 rounded-2xl border-2 border-indigo-200 shadow-sm cursor-grab active:cursor-grabbing flex items-center justify-center text-center min-h-[68px] ${selectedTapSourceId === item.id ? 'selected-for-tap' : ''}`;
+                card.draggable = true;
+                card.dataset.sourceId = item.id;
+                card.innerHTML = `<div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${item.sourceTitle}</div>`;
+
+                card.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', item.id);
+                    selectedTapSourceId = item.id;
+                });
+
+                card.addEventListener('click', () => {
+                    selectedTapSourceId = (selectedTapSourceId === item.id) ? null : item.id;
+                    renderDnD();
+                });
+
+                pool.appendChild(card);
+            });
+
+            if (pool.children.length === 0) {
+                pool.innerHTML = `<div class="col-span-full text-center py-4 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">Усі картки розміщено! Натисни «Перевірити відповідність».</div>`;
+            }
+
+            dndPairs.forEach(target => {
+                const placedId = dndPlacements[target.id];
+                const placedItem = placedId ? dndPairs.find(x => x.id === placedId) : null;
+
+                const slot = document.createElement('div');
+                slot.className = 'drop-zone bg-slate-50 p-3.5 rounded-2xl border-2 border-dashed border-slate-300 flex flex-col sm:flex-row items-center gap-3 justify-between';
+                slot.dataset.targetId = target.id;
+
+                slot.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    slot.classList.add('drag-over');
+                });
+                slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+                slot.addEventListener('drop', e => {
+                    e.preventDefault();
+                    slot.classList.remove('drag-over');
+                    const srcId = e.dataTransfer.getData('text/plain') || selectedTapSourceId;
+                    if (srcId) assignDnD(srcId, target.id);
+                });
+
+                slot.addEventListener('click', () => {
+                    if (selectedTapSourceId) {
+                        assignDnD(selectedTapSourceId, target.id);
+                    } else if (placedId) {
+                        delete dndPlacements[target.id];
+                        renderDnD();
+                    }
+                });
+
+                const placedHtml = placedItem
+                    ? `<div class="w-full sm:w-52 bg-indigo-50 border-2 border-indigo-400 rounded-xl p-2.5 text-center relative cursor-pointer" title="Натисни, щоб прибрати">
+                            <span class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">✕</span>
+                            <div class="text-xs font-bold text-indigo-950 leading-tight">${placedItem.sourceTitle}</div>
+                       </div>`
+                    : `<div class="w-full sm:w-52 h-14 rounded-xl border border-slate-300 bg-white/80 flex items-center justify-center text-[11px] font-semibold text-slate-400 text-center px-2">
+                            ${selectedTapSourceId ? '👇 Натисни сюди, щоб вставити' : 'Перетягни картку сюди'}
+                       </div>`;
+
+                slot.innerHTML = `
+                    <div class="flex-1 text-xs sm:text-sm font-bold text-slate-800 leading-snug">${target.targetTitle}</div>
+                    <div class="shrink-0 w-full sm:w-auto">${placedHtml}</div>
+                `;
+
+                grid.appendChild(slot);
+            });
+
+            const countPlaced = Object.keys(dndPlacements).length;
+            document.getElementById('dndStatusText').textContent = `Зіставлено: ${countPlaced} з 6 • Спроб перевірки: ${state.records.block3.attempts}`;
+        }
+
+        function assignDnD(sourceId, targetId) {
+            for (const k in dndPlacements) {
+                if (dndPlacements[k] === sourceId) delete dndPlacements[k];
+            }
+            dndPlacements[targetId] = sourceId;
+            selectedTapSourceId = null;
+            renderDnD();
+        }
+
+        function resetDnD() {
+            dndPlacements = {};
+            selectedTapSourceId = null;
+            shuffledSources = shuffleArray(dndPairs);
+            document.getElementById('dndFeedback').classList.add('hidden');
+            renderDnD();
+        }
+
+        function checkDnD() {
+            const rec = state.records.block3;
+            const fb = document.getElementById('dndFeedback');
+            const placedCount = Object.keys(dndPlacements).length;
+
+            if (placedCount === 0) {
+                fb.textContent = '⚠️ Спочатку перетягни хоча б одну картку у комірку.';
+                fb.className = 'p-4 rounded-2xl text-sm font-semibold bg-amber-100 text-amber-900 block';
+                return;
+            }
+
+            rec.attempts++;
+            let correctCount = 0;
+
+            document.querySelectorAll('#dndTargetGrid .drop-zone').forEach(slot => {
+                const tid = slot.dataset.targetId;
+                const sid = dndPlacements[tid];
+                slot.classList.remove('border-slate-300', 'border-emerald-500', 'bg-emerald-50/60', 'border-rose-400', 'bg-rose-50/60');
+                if (sid === tid) {
+                    correctCount++;
+                    slot.classList.add('border-emerald-500', 'bg-emerald-50/60');
+                } else if (sid) {
+                    slot.classList.add('border-rose-400', 'bg-rose-50/60');
+                } else {
+                    slot.classList.add('border-slate-300');
+                }
+            });
+
+            rec.score = Math.max(rec.score, correctCount);
+            rec.completed = (correctCount === 6);
+            rec.history.push(`[${getTimeStamp()}] Спроба ${rec.attempts}: ${correctCount}/6 вірно`);
+
+            if (correctCount === 6) {
+                fb.innerHTML = '🏆 <strong>Чудово!</strong> Усі 6 властивостей зображень многогранників зіставлено правильно (6/6 балів)!';
+                fb.className = 'p-4 rounded-2xl text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 block';
+            } else {
+                fb.innerHTML = `📊 <strong>Результат спроби №${rec.attempts}:</strong> правильно зіставлено <strong>${correctCount} з 6</strong> (підсвічено зеленим). Червоні комірки можна очистити кліком та виправити.`;
+                fb.className = 'p-4 rounded-2xl text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-300 block';
+            }
+
+            document.getElementById('dndStatusText').textContent = `Зіставлено: ${placedCount} з 6 • Спроб перевірки: ${rec.attempts}`;
+            refreshJournalUI();
+        }
+
+        // =========================================================================
+        // 6. БЛОК 4: ДЕТЕКТОР КРЕСЛЕНЬ МНОГОГРАННИКІВ ТА ІСТОРІЯ (С. 95–97)
+        // =========================================================================
+        const detectorQuestions = [
+            {
+                title: 'Питання 4.1: Зображення тетраедра при погляді «зверху» (Мал. 6.24, с. 96)',
+                svg: `<svg viewBox="0 0 180 120" class="w-40 h-28 mx-auto">
+                    <polygon points="22,95 158,95 75,20" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="22" y1="95" x2="96" y2="72" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="5,4"/>
+                    <line x1="158" y1="95" x2="96" y2="72" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="5,4"/>
+                    <line x1="75" y1="20" x2="96" y2="72" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="5,4"/>
+                    <text x="12" y="102" font-size="11" font-weight="bold">A</text>
+                    <text x="93" y="65" font-size="11" font-weight="bold">B</text>
+                    <text x="162" y="102" font-size="11" font-weight="bold">C</text>
+                    <text x="71" y="14" font-size="11" font-weight="bold">D</text>
+                </svg>`,
+                question: 'Чому на цьому зображенні тетраедра DABC (Мал. 6.24) три внутрішні ребра AB, BC і BD проведено пунктиром?',
+                options: [
+                    { text: 'Тому що грань ADC повернута до спостерігача і закриває вершину B та три ребра, що з неї виходять', correct: true },
+                    { text: 'Тому що ці три ребра паралельні проектуючій прямій l', correct: false },
+                    { text: 'Рисунок виконано з помилкою: у тетраедра не може бути три пунктирні ребра', correct: false }
+                ],
+                explanation: 'За правилом освітлення (Мал. 6.24, с. 96), якщо спостерігач дивиться з боку грані ADC, то ребра AB, BC і BD потрапляють у неосвітлену (невидиму) зону.'
+            },
+            {
+                title: 'Питання 4.2: Аналіз креслення куба (Мал. 6.26, с. 96)',
+                svg: `<svg viewBox="0 0 180 120" class="w-40 h-28 mx-auto">
+                    <rect x="35" y="42" width="65" height="65" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                    <polyline points="68,18 133,18 133,83" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="35" y1="42" x2="68" y2="18" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="100" y1="42" x2="133" y2="18" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="100" y1="107" x2="133" y2="83" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="35" y1="107" x2="68" y2="83" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+                    <line x1="68" y1="18" x2="68" y2="83" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+                    <line x1="68" y1="83" x2="133" y2="83" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+                </svg>`,
+                question: 'Яку форму мають на стереометричному рисунку (Мал. 6.26) усі 6 граней куба?',
+                options: [
+                    { text: 'Усі 6 граней на рисунку зображуються рівними квадратами', correct: false },
+                    { text: 'Передня і задня грані зображуються квадратами, а 4 інші грані — паралелограмами', correct: true },
+                    { text: 'Усі 6 граней зображуються трапеціями', correct: false }
+                ],
+                explanation: 'Вірно! Усі грані куба проектуються у паралелограми, причому передню та задню грані для наочності зображують квадратами (с. 96).'
+            },
+            {
+                title: 'Питання 4.3: Правило визначення видимих ребер многогранника (с. 95)',
+                svg: `<svg viewBox="0 0 180 120" class="w-40 h-28 mx-auto">
+                    <circle cx="32" cy="32" r="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="50" y1="38" x2="95" y2="52" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+                    <line x1="46" y1="50" x2="90" y2="75" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+                    <polygon points="95,30 148,45 135,98 85,82" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+                </svg>`,
+                question: 'Як у стереометрії визначають, які ребра многогранника слід зобразити суцільною лінією, а які — пунктиром?',
+                options: [
+                    { text: 'Уявляють, що з боку спостерігача паралельно напряму проекціювання падає світло: ребра освітленої частини — видимі (суцільні), неосвітленої — невидимі (пунктир)', correct: true },
+                    { text: 'Усі горизонтальні ребра проводять суцільною лінією, а всі вертикальні — пунктиром', correct: false },
+                    { text: 'Вибір суцільних та пунктирних ліній здійснюється довільно', correct: false }
+                ],
+                explanation: 'Саме так пояснюється визначення видимості ребер у підручнику О. С. Істера на стор. 95.'
+            },
+            {
+                title: 'Питання 4.4: Творець нарисної геометрії (рубрика «А ще раніше...», с. 97)',
+                svg: `<svg viewBox="0 0 180 120" class="w-40 h-28 mx-auto">
+                    <rect x="20" y="15" width="140" height="90" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="90" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">«Нарисна геометрія»</text>
+                    <text x="90" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">1799 рік</text>
+                    <text x="90" y="88" text-anchor="middle" font-size="11" fill="#78350f">Франція</text>
+                </svg>`,
+                question: 'Хто з учених у 1799 році опублікував працю «Нарисна геометрія» та вважається творцем цієї науки?',
+                options: [
+                    { text: 'Блез Паскаль', correct: false },
+                    { text: 'Гаспар Монж', correct: true },
+                    { text: 'Альбрехт Дюрер', correct: false }
+                ],
+                explanation: 'Французький учений та інженер Гаспар Монж (1746–1818) у 1799 році видав книгу «Нарисна геометрія», де виклав метод проекціювання на дві взаємно перпендикулярні площини.'
+            },
+            {
+                title: 'Питання 4.5: Історія застосування креслень (с. 97)',
+                svg: `<svg viewBox="0 0 180 120" class="w-40 h-28 mx-auto">
+                    <polygon points="90,18 152,95 28,95" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                    <line x1="90" y1="18" x2="112" y2="95" stroke="#b45309" stroke-width="1.8"/>
+                    <text x="90" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">Стародавні споруди та креслення</text>
+                </svg>`,
+                question: 'Під час зведення якої відомої споруди (близько 3 тисяч років тому), за біблійним переказом, не було чутно ані тесла, ані молота, бо камені обтісували на рудниках за кресленнями?',
+                options: [
+                    { text: 'Храму Соломона в Єрусалимі', correct: true },
+                    { text: 'Колізею в Римі', correct: false },
+                    { text: 'Парфенону в Афінах', correct: false }
+                ],
+                explanation: 'У рубриці «А ще раніше...» (с. 97) наведено приклад будівництва храму Соломона в Єрусалимі, де точність креслень дозволяла доставляти на будівництво вже готові камені.'
+            }
+        ];
+
+        const q4Solved = [false, false, false, false, false];
+
+        function renderDetectorQuestions() {
+            const container = document.getElementById('detectorContainer');
+            container.innerHTML = '';
+
+            detectorQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3';
+
+                const optionsHtml = q.options.map((opt, oIdx) => `
+                    <button onclick="answerDetector(${idx}, ${oIdx})" id="q4btn_${idx}_${oIdx}"
+                        class="w-full text-left p-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer">
+                        ${opt.text}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-indigo-700 uppercase">${q.title}</span>
+                        <span id="q4Badge_${idx}" class="text-xs font-bold text-slate-500">Не вирішено</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <div class="md:col-span-4 bg-white rounded-xl border border-slate-200 p-2">
+                            ${q.svg}
+                        </div>
+                        <div class="md:col-span-8 space-y-2.5">
+                            <p class="text-sm font-bold text-slate-900">${q.question}</p>
+                            <div class="space-y-2">${optionsHtml}</div>
+                            <div id="q4Fb_${idx}" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerDetector(qIdx, oIdx) {
+            const q = detectorQuestions[qIdx];
+            const opt = q.options[oIdx];
+            const rec = state.records.block4;
+            const fb = document.getElementById(`q4Fb_${qIdx}`);
+
+            rec.attempts++;
+
+            if (opt.correct) {
+                q4Solved[qIdx] = true;
+                document.getElementById(`q4Badge_${qIdx}`).textContent = 'Вірно ✅';
+                document.getElementById(`q4Badge_${qIdx}`).className = 'text-xs font-bold text-emerald-700';
+                document.getElementById(`q4btn_${qIdx}_${oIdx}`).className = 'w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs sm:text-sm font-bold text-emerald-950';
+                fb.innerHTML = `✅ <strong>Правильно!</strong> ${q.explanation}`;
+                fb.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 block';
+                rec.history.push(`[${getTimeStamp()}] Пит. 4.${qIdx+1}: вірно`);
+            } else {
+                document.getElementById(`q4btn_${qIdx}_${oIdx}`).className = 'w-full text-left p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs sm:text-sm font-semibold text-rose-900';
+                fb.innerHTML = `❌ <strong>Неправильно.</strong> Спробуй інший варіант або скористайся кнопкою «Дізнайся більше».`;
+                fb.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-100 text-rose-900 block';
+                rec.history.push(`[${getTimeStamp()}] Пит. 4.${qIdx+1}: помилка`);
+            }
+
+            const solvedCount = q4Solved.filter(Boolean).length;
+            rec.score = solvedCount;
+            rec.completed = (solvedCount === detectorQuestions.length);
+            refreshJournalUI();
+        }
+
+        // =========================================================================
+        // 7. ГЕНЕРАЦІЯ ТА ЗАВАНТАЖЕННЯ ОФІЦІЙНОГО PDF-ЗВІТУ (З КИРИЛИЦЕЮ)
+        // =========================================================================
+        async function generatePDFReport() {
+            const btn = document.getElementById('btnDownloadPDF');
+            const banner = document.getElementById('pdfStatusBanner');
+            const origHtml = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ Формування PDF-звіту...</span>';
+
+            try {
+                // Заповнюємо дані у прихованому шаблоні PDF
+                const now = new Date();
+                document.getElementById('pdfDateVal').textContent = now.toLocaleDateString('uk-UA');
+                document.getElementById('pdfTimeVal').textContent = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+
+                const { total, max } = calculateTotalScore();
+                const grade12 = Math.max(1, Math.round((total / max) * 12));
+
+                document.getElementById('pdfStudentVal').textContent = state.studentName || 'Учень / учениця 10 класу (ПІБ не вказано)';
+                document.getElementById('pdfClassVal').textContent = state.studentClass || '10 клас';
+                document.getElementById('pdfScoreVal').textContent = `${total} / ${max}`;
+                document.getElementById('pdfGradeVal').textContent = `${grade12} балів`;
+
+                const pdfTbody = document.getElementById('pdfTableBody');
+                pdfTbody.innerHTML = '';
+
+                Object.values(state.records).forEach(rec => {
+                    const tr = document.createElement('tr');
+                    const statusText = rec.completed ? 'Виконано' : (rec.attempts > 0 ? 'У процесі' : 'Не розпочато');
+                    const historyStr = rec.history.length > 0 ? rec.history.join('; ') : 'Спроб не було';
+
+                    tr.innerHTML = `
+                        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; font-weight: 600;">${rec.title}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center;">${rec.attempts}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 11px; color: #334155;">${historyStr}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center; font-weight: 700;">${statusText}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; font-weight: 700;">${rec.score} / ${rec.maxScore}</td>
+                    `;
+                    pdfTbody.appendChild(tr);
+                });
+
+                const templateEl = document.getElementById('pdf-export-template');
+
+                if (typeof html2canvas !== 'undefined' && typeof window.jspdf !== 'undefined') {
+                    const canvas = await html2canvas(templateEl, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff'
+                    });
+
+                    const imgData = canvas.toDataURL('image/png');
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                    pdf.addImage(imgData, 'PNG', 0, 8, pdfWidth, pdfHeight);
+
+                    const safeFileName = `Звіт_Геометрія_10клас_Многогранники_п4.pdf`;
+                    pdf.save(safeFileName);
+
+                    banner.textContent = `✅ PDF-файл «${safeFileName}» успішно сформовано та завантажено на ваш пристрій!`;
+                    banner.classList.remove('hidden');
+                } else {
+                    window.print();
+                }
+            } catch (err) {
+                console.error('Помилка генерації PDF:', err);
+                window.print();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        // =========================================================================
+        // 8. ІНІЦІАЛІЗАЦІЯ ПРИ ЗАВАНТАЖЕННІ СТОРІНКИ ТА РЕСАЙЗІ
+        // =========================================================================
+        window.addEventListener('load', () => {
+            updatePolySim();
+            renderEdgeConstructors();
+            renderDnD();
+            renderDetectorQuestions();
+            refreshJournalUI();
+        });
+
+        window.addEventListener('resize', () => {
+            updatePolySim();
+        });
+    </script>
+</body>
+</html>
