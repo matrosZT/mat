@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажер з алгебри — 10 клас</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin-top: 10px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      background: var(--card);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .stat-item:not(:last-child) {
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-val {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .task-num {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .question-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .math-box {
+      font-size: 1.55rem;
+      font-weight: 600;
+      padding: 18px 22px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Показники степеня (маленькі у верхньому індексі) */
+    sup {
+      font-size: 0.62em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.62em;
+      font-weight: 600;
+    }
+    sup .frac {
+      font-size: 0.85em;
+      vertical-align: middle;
+    }
+
+    /* Красиве відображення коренів і дробів */
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+    }
+    .sqrt-idx {
+      font-size: 0.62em;
+      align-self: flex-start;
+      margin-right: -3px;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .sqrt-rad {
+      font-size: 1.15em;
+      line-height: 1;
+    }
+    .sqrt-body {
+      border-top: 2px solid currentColor;
+      padding: 1px 4px 0 2px;
+      display: inline-block;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.85em;
+      margin: 0 3px;
+      line-height: 1.1;
+    }
+    .frac-num {
+      border-bottom: 1.8px solid currentColor;
+      padding: 0 4px 2px;
+    }
+    .frac-den {
+      padding: 2px 4px 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: #7f1d1d;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      color: #fff;
+    }
+    .option-btn.wrong .option-letter {
+      background: var(--error);
+      color: #fff;
+    }
+
+    .input-area {
+      margin-bottom: 22px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      font-size: 1.1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .text-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .text-input.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .input-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      margin-left: auto;
+    }
+    .btn-outline:hover {
+      background: var(--primary-light);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: var(--success-bg);
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.error {
+      background: var(--error-bg);
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .solution-box {
+      margin-top: 18px;
+      padding: 20px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-box.show {
+      display: block;
+    }
+
+    .solution-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .solution-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    .solution-step {
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .solution-step::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 20px; }
+      .math-box { font-size: 1.25rem; }
+      .btn-outline { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>Тренажер з алгебри (10 клас)</h1>
+      <p class="subtitle">Ірраціональні рівняння • Числові вирази • Область визначення</p>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-val" id="stat-solved">0</div>
+        <div class="stat-lbl">Розв'язано</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-lbl">Правильно</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="stat-acc">0%</div>
+        <div class="stat-lbl">Точність</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" id="topic-tabs">
+    <button class="tab-btn active" data-topic="equations">1. Ірраціональні рівняння</button>
+    <button class="tab-btn" data-topic="expressions">2. Значення виразу (А–Г)</button>
+    <button class="tab-btn" data-topic="domain">3. Область визначення</button>
+    <button class="tab-btn" data-topic="mix">Мікс (усі теми)</button>
+  </div>
+
+  <main class="card">
+    <div class="card-header">
+      <span class="badge" id="topic-badge">Ірраціональні рівняння</span>
+      <span class="task-num" id="task-counter">Завдання №1</span>
+    </div>
+
+    <div class="question-prompt" id="question-prompt">Розв'яжіть рівняння:</div>
+    <div class="math-box" id="question-math"></div>
+
+    <!-- Блок для введення коренів (рівняння) -->
+    <div class="input-area" id="input-area" style="display: none;">
+      <div class="input-row">
+        <input type="text" id="answer-input" class="text-input" placeholder="Введіть корінь (або корені через ; )">
+      </div>
+      <div class="input-hint" id="input-hint">Якщо коренів два, запишіть їх через крапку з комою (наприклад: -2; 5). Якщо коренів немає — напишіть «немає».</div>
+    </div>
+
+    <!-- Блок для вибору варіантів А-Г -->
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-check">Перевірити</button>
+      <button class="btn btn-secondary" id="btn-solution">Показати розв'язання</button>
+      <button class="btn btn-outline" id="btn-next">Нове завдання →</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="solution-box" id="solution-box">
+      <div class="solution-title">Покрокове розв'язання</div>
+      <div class="solution-steps" id="solution-steps"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Допоміжні функції для HTML-розмітки формул
+  const sqrt = (body, idx = '') => `<span class="sqrt">${idx ? `<span class="sqrt-idx">${idx}</span>` : ''}<span class="sqrt-rad">√</span><span class="sqrt-body">${body}</span></span>`;
+  const frac = (num, den) => `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+  const pow = (base, exp) => `${base}<sup>${exp}</sup>`;
+
+  // База шаблонів та генераторів завдань
+  function generateEquationTask() {
+    const variants = [
+      // Варіант 1 (sqrt(2x + 3) = x)
+      () => ({
+        prompt: "Розв'яжіть рівняння:",
+        math: `${sqrt("2x + 3")} = x`,
+        answers: ["3"],
+        displayAnswer: "x = 3",
+        steps: [
+          "Умова існування арифметичного кореня (права частина невід'ємна): <b>x ≥ 0</b>.",
+          `Піднесемо обидві частини до квадрата: 2x + 3 = ${pow("x", "2")}.`,
+          `Перенесемо все в один бік: ${pow("x", "2")} − 2x − 3 = 0.`,
+          "За теоремою Вієта корені квадратного рівняння: x₁ = 3, x₂ = −1.",
+          "Перевіряємо умову x ≥ 0: корінь x = 3 підходить (3 ≥ 0), а <b>x = −1 — сторонній корінь</b>.",
+          "<b>Відповідь: 3.</b>"
+        ]
+      }),
+      // Варіант 1 №2 (sqrt(5x - 4) = x)
+      () => ({
+        prompt: "Розв'яжіть рівняння:",
+        math: `${sqrt("5x − 4")} = x`,
+        answers: ["1; 4", "4; 1", "1;4", "4;1"],
+        displayAnswer: "x₁ = 1; x₂ = 4",
+        steps: [
+          "Умова: <b>x ≥ 0</b>.",
+          `Піднесемо до квадрата: 5x − 4 = ${pow("x", "2")} ⇒ ${pow("x", "2")} − 5x + 4 = 0.`,
+          "Корені квадратного рівняння: x₁ = 1, x₂ = 4.",
+          "Перевіряємо умову x ≥ 0: обидва корені задовольняють нерівність (1 ≥ 0 та 4 ≥ 0).",
+          "<b>Відповідь: 1; 4.</b>"
+        ]
+      }),
+      // Варіант 2 (sqrt(3x + 4) = x)
+      () => ({
+        prompt: "Розв'яжіть рівняння:",
+        math: `${sqrt("3x + 4")} = x`,
+        answers: ["4"],
+        displayAnswer: "x = 4",
+        steps: [
+          "Умова: <b>x ≥ 0</b>.",
+          `Піднесемо обидві частини до квадрата: 3x + 4 = ${pow("x", "2")} ⇒ ${pow("x", "2")} − 3x − 4 = 0.`,
+          "Корені: x₁ = 4, x₂ = −1.",
+          "За умовою x ≥ 0 число <b>x = −1 — сторонній корінь</b>.",
+          "<b>Відповідь: 4.</b>"
+        ]
+      }),
+      // Варіант 3 (sqrt(x^2 - 2x) = sqrt(4x - 5))
+      () => ({
+        prompt: "Розв'яжіть рівняння:",
+        math: `${sqrt(`${pow("x", "2")} − 2x`)} = ${sqrt("4x − 5")}`,
+        answers: ["5"],
+        displayAnswer: "x = 5",
+        steps: [
+          `ОДЗ: підкореневі вирази невід'ємні: 4x − 5 ≥ 0 ⇒ <b>x ≥ 1,25</b> (та ${pow("x", "2")} − 2x ≥ 0).`,
+          `Піднесемо обидві частини до квадрата: ${pow("x", "2")} − 2x = 4x − 5.`,
+          `Зведемо подібні доданки: ${pow("x", "2")} − 6x + 5 = 0.`,
+          "Корені: x₁ = 5, x₂ = 1.",
+          "Перевіряємо ОДЗ (x ≥ 1,25): x = 5 підходить, а <b>x = 1 — сторонній корінь</b> (під коренем від'ємне число 4·1 − 5 = −1).",
+          "<b>Відповідь: 5.</b>"
+        ]
+      }),
+      // Генерація рівняння виду sqrt(x + k) = x - m зі стороннім коренем
+      () => {
+        const m = Math.floor(Math.random() * 4) + 1;
+        const s = m - (Math.floor(Math.random() * 2) + 1);
+        const r = 2 * m + 1 - s;
+        const k = m * m - r * s;
+        const kStr = k >= 0 ? `+ ${k}` : `− ${Math.abs(k)}`;
+        return {
+          prompt: "Розв'яжіть рівняння:",
+          math: `${sqrt(`x ${kStr}`)} = x − ${m}`,
+          answers: [String(r)],
+          displayAnswer: `x = ${r}`,
+          steps: [
+            `Умова невід'ємності правої частини: x − ${m} ≥ 0 ⇒ <b>x ≥ ${m}</b>.`,
+            `Піднесемо обидві частини до квадрата: x ${kStr} = ${pow(`(x − ${m})`, "2")}.`,
+            `Розкриємо дужки: x ${kStr} = ${pow("x", "2")} − ${2 * m}x + ${m * m}.`,
+            `Зведемо до квадратного рівняння: ${pow("x", "2")} − ${2 * m + 1}x + ${r * s} = 0.`,
+            `Корені рівняння: x₁ = ${r}, x₂ = ${s}.`,
+            `За умовою x ≥ ${m} корінь <b>x = ${s} є стороннім</b> (${s} < ${m}).`,
+            `<b>Відповідь: ${r}.</b>`
+          ]
+        };
+      },
+      // Генерація рівняння sqrt(x^2 + a) = sqrt(bx + c)
+      () => {
+        const b = Math.floor(Math.random() * 4) + 3;
+        const s = 1;
+        const r = b - s;
+        const cVal = -(b + 1);
+        const aVal = r * s + cVal;
+        const aStr = aVal >= 0 ? `+ ${aVal}` : `− ${Math.abs(aVal)}`;
+        return {
+          prompt: "Розв'яжіть рівняння:",
+          math: `${sqrt(`${pow("x", "2")} ${aStr}`)} = ${sqrt(`${b}x − ${Math.abs(cVal)}`)}`,
+          answers: [String(r)],
+          displayAnswer: `x = ${r}`,
+          steps: [
+            `ОДЗ: ${b}x − ${Math.abs(cVal)} ≥ 0 ⇒ <b>x ≥ ${frac(Math.abs(cVal), b)}</b>.`,
+            `Піднесемо обидві частини до квадрата: ${pow("x", "2")} ${aStr} = ${b}x − ${Math.abs(cVal)}.`,
+            `Перенесемо все вліво: ${pow("x", "2")} − ${b}x + ${r * s} = 0.`,
+            `Корені рівняння: x₁ = ${r}, x₂ = ${s}.`,
+            `Перевірка ОДЗ: при x = ${s} підкореневий вираз ${b}·${s} − ${Math.abs(cVal)} = −1 < 0, отже <b>x = ${s} — сторонній корінь</b>.`,
+            `<b>Відповідь: ${r}.</b>`
+          ]
+        };
+      }
+    ];
+
+    const pick = variants[Math.floor(Math.random() * variants.length)];
+    return { type: 'equations', mode: 'input', ...pick() };
+  }
+
+  function generateExpressionTask() {
+    const pool = [
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${sqrt("27 · 8", "3")} − ${sqrt("16", "4")}`,
+        options: ["4", "10", "2", "6"],
+        correctIndex: 0,
+        steps: [
+          `Застосуємо властивість кореня з добутку: ${sqrt("27 · 8", "3")} = ${sqrt("27", "3")} · ${sqrt("8", "3")} = 3 · 2 = 6.`,
+          `Обчислимо корінь четвертого степеня: ${sqrt("16", "4")} = 2 (оскільки ${pow("2", "4")} = 16).`,
+          `Виконаємо віднімання: 6 − 2 = 4.`,
+          `<b>Відповідь: А) 4.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${pow("16", "0,75")} + ${pow("27", frac("2", "3"))}`,
+        options: ["15", "17", "11", "13"],
+        correctIndex: 1,
+        steps: [
+          `Подамо 0,75 у вигляді звичайного дробу: 0,75 = ${frac("3", "4")}.`,
+          `${pow("16", frac("3", "4"))} = ${pow(`(${sqrt("16", "4")})`, "3")} = ${pow("2", "3")} = 8.`,
+          `${pow("27", frac("2", "3"))} = ${pow(`(${sqrt("27", "3")})`, "2")} = ${pow("3", "2")} = 9.`,
+          `Додамо результати: 8 + 9 = 17.`,
+          `<b>Відповідь: Б) 17.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${frac(sqrt("54", "3"), sqrt("2", "3"))} + ${pow("5", "0")}`,
+        options: ["3", "8", "4", "28"],
+        correctIndex: 2,
+        steps: [
+          `Запишемо частку коренів під одним знаком кореня: ${sqrt(frac("54", "2"), "3")} = ${sqrt("27", "3")} = 3.`,
+          `Будь-яке ненульове число в нульовому степені дорівнює одиниці: ${pow("5", "0")} = 1.`,
+          `Обчислимо суму: 3 + 1 = 4.`,
+          `<b>Відповідь: В) 4.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${pow("(0,25)", "−1,5")} − ${pow("81", "0,25")}`,
+        options: ["−1", "11", "7", "5"],
+        correctIndex: 3,
+        steps: [
+          `Подамо 0,25 як дріб: 0,25 = ${frac("1", "4")} = ${pow("4", "−1")}.`,
+          `Тоді ${pow(`(${pow("4", "−1")})`, "−1,5")} = ${pow("4", "1,5")} = ${pow("4", frac("3", "2"))} = ${pow(`(${sqrt("4")})`, "3")} = ${pow("2", "3")} = 8.`,
+          `Обчислимо другий доданок: ${pow("81", "0,25")} = ${pow("81", frac("1", "4"))} = ${sqrt("81", "4")} = 3.`,
+          `Віднімемо: 8 − 3 = 5.`,
+          `<b>Відповідь: Г) 5.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${sqrt("32", "5")} · ${sqrt("243", "5")} − ${pow(`(${frac("1", "3")})`, "−2")}`,
+        options: ["−3", "3", "15", "−15"],
+        correctIndex: 0,
+        steps: [
+          `Обчислимо корені 5-го степеня: ${sqrt("32", "5")} = 2 (бо ${pow("2", "5")} = 32) та ${sqrt("243", "5")} = 3 (бо ${pow("3", "5")} = 243).`,
+          `Добуток коренів: 2 · 3 = 6.`,
+          `Обчислимо від'ємний степінь: ${pow(`(${frac("1", "3")})`, "−2")} = ${pow("3", "2")} = 9.`,
+          `Виконаємо віднімання: 6 − 9 = −3.`,
+          `<b>Відповідь: А) −3.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${pow("8", frac("4", "3"))} − ${pow("25", "0,5")} + ${pow("1", "−7")}`,
+        options: ["10", "12", "8", "14"],
+        correctIndex: 1,
+        steps: [
+          `${pow("8", frac("4", "3"))} = ${pow(`(${sqrt("8", "3")})`, "4")} = ${pow("2", "4")} = 16.`,
+          `${pow("25", "0,5")} = ${sqrt("25")} = 5.`,
+          `${pow("1", "−7")} = 1.`,
+          `Обчислимо вираз: 16 − 5 + 1 = 12.`,
+          `<b>Відповідь: Б) 12.</b>`
+        ]
+      },
+      {
+        prompt: "Знайдіть значення виразу:",
+        math: `${sqrt("12", "3")} · ${sqrt("18", "3")} + ${sqrt("64", "6")}`,
+        options: ["10", "6", "8", "14"],
+        correctIndex: 2,
+        steps: [
+          `Перемножимо підкореневі вирази: ${sqrt("12 · 18", "3")} = ${sqrt("216", "3")} = 6 (оскільки ${pow("6", "3")} = 216).`,
+          `Обчислимо корінь 6-го степеня: ${sqrt("64", "6")} = 2 (оскільки ${pow("2", "6")} = 64).`,
+          `Додамо результати: 6 + 2 = 8.`,
+          `<b>Відповідь: В) 8.</b>`
+        ]
+      }
+    ];
+
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    return { type: 'expressions', mode: 'options', ...pick };
+  }
+
+  function generateDomainTask() {
+    const pool = [
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${sqrt("2x − 6")} + ${frac("1", "x − 5")}`,
+        options: [
+          "[3; 5) ∪ (5; +∞)",
+          "(3; 5) ∪ (5; +∞)",
+          "[3; +∞)",
+          "(−∞; 3] ∪ (5; +∞)"
+        ],
+        correctIndex: 0,
+        steps: [
+          "Підкореневий вираз квадратного кореня має бути невід'ємним: 2x − 6 ≥ 0 ⇒ 2x ≥ 6 ⇒ <b>x ≥ 3</b>.",
+          "Знаменник дробу не може дорівнювати нулю: x − 5 ≠ 0 ⇒ <b>x ≠ 5</b>.",
+          "Об'єднаємо обидві умови на числовій прямій: проміжок від 3 включно до +∞ з виколотою точкою 5.",
+          "<b>Відповідь: А) [3; 5) ∪ (5; +∞).</b>"
+        ]
+      },
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${frac(sqrt("12 − 3x"), `${pow("x", "2")} − 9`)}`,
+        options: [
+          "(−∞; 4]",
+          "(−∞; −3) ∪ (−3; 3) ∪ (3; 4]",
+          "(−∞; −3) ∪ (3; 4)",
+          "[4; +∞)"
+        ],
+        correctIndex: 1,
+        steps: [
+          "Підкореневий вираз у чисельнику невід'ємний: 12 − 3x ≥ 0 ⇒ −3x ≥ −12 ⇒ <b>x ≤ 4</b>.",
+          `Знаменник не дорівнює нулю: ${pow("x", "2")} − 9 ≠ 0 ⇒ ${pow("x", "2")} ≠ 9 ⇒ <b>x ≠ −3</b> та <b>x ≠ 3</b>.`,
+          "Оскільки обидві точки −3 і 3 лежать лівіше від 4, вони розбивають проміжок (−∞; 4] на три частини.",
+          "<b>Відповідь: Б) (−∞; −3) ∪ (−3; 3) ∪ (3; 4].</b>"
+        ]
+      },
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${sqrt(`${pow("x", "2")} − 16`, "4")}`,
+        options: [
+          "(−4; 4)",
+          "[−4; 4]",
+          "(−∞; −4] ∪ [4; +∞)",
+          "(−∞; +∞)"
+        ],
+        correctIndex: 2,
+        steps: [
+          `Оскільки показник кореня парний (4), підкореневий вираз має бути невід'ємним: <b>${pow("x", "2")} − 16 ≥ 0</b>.`,
+          "Розкладемо на множники: (x − 4)(x + 4) ≥ 0.",
+          "Методом інтервалів визначаємо знаки на проміжках: вираз невід'ємний при x ≤ −4 або x ≥ 4.",
+          "<b>Відповідь: В) (−∞; −4] ∪ [4; +∞).</b>"
+        ]
+      },
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${frac("5", sqrt("8 − 2x"))} + ${sqrt("x + 1", "3")}`,
+        options: [
+          "[−1; 4]",
+          "(−∞; 4]",
+          "[−1; 4)",
+          "(−∞; 4)"
+        ],
+        correctIndex: 3,
+        steps: [
+          `Корінь непарного (3-го) степеня ${sqrt("x + 1", "3")} існує для будь-якого дійсного числа x ∈ (−∞; +∞).`,
+          `Корінь парного степеня ${sqrt("8 − 2x")} стоїть у знаменнику, тому підкореневий вираз має бути строго додатним: <b>8 − 2x > 0</b>.`,
+          "Розв'яжемо нерівність: −2x > −8 ⇒ x < 4.",
+          "<b>Відповідь: Г) (−∞; 4).</b>"
+        ]
+      },
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${sqrt("x + 4")} + ${sqrt("7 − x")}`,
+        options: [
+          "[−4; 7]",
+          "(−4; 7)",
+          "(−∞; −4] ∪ [7; +∞)",
+          "[7; +∞)"
+        ],
+        correctIndex: 0,
+        steps: [
+          "Обидва квадратні корені повинні існувати одночасно, тому складаємо систему нерівностей:",
+          "1) x + 4 ≥ 0 ⇒ <b>x ≥ −4</b>;",
+          "2) 7 − x ≥ 0 ⇒ <b>x ≤ 7</b>.",
+          "Перетином цих умов є відрізок від −4 до 7 включно.",
+          "<b>Відповідь: А) [−4; 7].</b>"
+        ]
+      },
+      {
+        prompt: "Знайдіть область визначення функції:",
+        math: `y = ${frac(sqrt("x − 2"), `${pow("x", "2")} − 4x`)}`,
+        options: [
+          "[2; +∞)",
+          "[2; 4) ∪ (4; +∞)",
+          "(2; 4) ∪ (4; +∞)",
+          "[2; 4]"
+        ],
+        correctIndex: 1,
+        steps: [
+          "Підкореневий вираз: x − 2 ≥ 0 ⇒ <b>x ≥ 2</b>.",
+          `Знаменник не дорівнює нулю: ${pow("x", "2")} − 4x ≠ 0 ⇒ x(x − 4) ≠ 0 ⇒ <b>x ≠ 0</b> та <b>x ≠ 4</b>.`,
+          "Точка x = 0 не входить у проміжок x ≥ 2, а точку x = 4 потрібно виколоти.",
+          "<b>Відповідь: Б) [2; 4) ∪ (4; +∞).</b>"
+        ]
+      }
+    ];
+
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    return { type: 'domain', mode: 'options', ...pick };
+  }
+
+  // Стан додатку
+  const state = {
+    topic: 'equations',
+    taskCount: 0,
+    solved: 0,
+    correct: 0,
+    currentTask: null,
+    selectedOption: null,
+    answered: false
+  };
+
+  const topicLabels = {
+    equations: 'Ірраціональні рівняння',
+    expressions: 'Обчислення числових виразів',
+    domain: 'Область визначення функції'
+  };
+
+  const letters = ['А', 'Б', 'В', 'Г'];
+
+  // DOM-елементи
+  const elTabs = document.querySelectorAll('.tab-btn');
+  const elBadge = document.getElementById('topic-badge');
+  const elCounter = document.getElementById('task-counter');
+  const elPrompt = document.getElementById('question-prompt');
+  const elMath = document.getElementById('question-math');
+  const elInputArea = document.getElementById('input-area');
+  const elInput = document.getElementById('answer-input');
+  const elInputHint = document.getElementById('input-hint');
+  const elOptionsGrid = document.getElementById('options-grid');
+  const elBtnCheck = document.getElementById('btn-check');
+  const elBtnSolution = document.getElementById('btn-solution');
+  const elBtnNext = document.getElementById('btn-next');
+  const elFeedback = document.getElementById('feedback');
+  const elSolutionBox = document.getElementById('solution-box');
+  const elSolutionSteps = document.getElementById('solution-steps');
+
+  function updateStats() {
+    document.getElementById('stat-solved').textContent = state.solved;
+    document.getElementById('stat-correct').textContent = state.correct;
+    const acc = state.solved === 0 ? 0 : Math.round((state.correct / state.solved) * 100);
+    document.getElementById('stat-acc').textContent = acc + '%';
+  }
+
+  function loadNewTask() {
+    state.taskCount++;
+    state.selectedOption = null;
+    state.answered = false;
+
+    const isMix = state.topic === 'mix';
+    let actualTopic = state.topic;
+    if (isMix) {
+      const topics = ['equations', 'expressions', 'domain'];
+      actualTopic = topics[Math.floor(Math.random() * topics.length)];
+    }
+
+    if (actualTopic === 'equations') {
+      state.currentTask = generateEquationTask();
+    } else if (actualTopic === 'expressions') {
+      state.currentTask = generateExpressionTask();
+    } else {
+      state.currentTask = generateDomainTask();
+    }
+
+    const task = state.currentTask;
+    elBadge.textContent = topicLabels[task.type];
+    elCounter.textContent = `Завдання №${state.taskCount}`;
+    elPrompt.textContent = task.prompt;
+    elMath.innerHTML = task.math;
+
+    // Скидання фідбеку та розв'язання
+    elFeedback.className = 'feedback';
+    elFeedback.textContent = '';
+    elSolutionBox.classList.remove('show');
+    elBtnCheck.disabled = false;
+
+    // У режимі «Мікс» прибираємо підказки (кнопку «Показати розв'язання» та текст-підказку під полем вводу)
+    if (isMix) {
+      elBtnSolution.style.display = 'none';
+      elInputHint.style.display = 'none';
+    } else {
+      elBtnSolution.style.display = 'inline-block';
+      elInputHint.style.display = 'block';
+    }
+
+    if (task.mode === 'input') {
+      elInputArea.style.display = 'block';
+      elOptionsGrid.style.display = 'none';
+      elInput.value = '';
+      elInput.className = 'text-input';
+      elInput.disabled = false;
+      elInput.focus();
+    } else {
+      elInputArea.style.display = 'none';
+      elOptionsGrid.style.display = 'grid';
+      elOptionsGrid.innerHTML = '';
+
+      task.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.selectedOption = idx;
+        });
+        elOptionsGrid.appendChild(btn);
+      });
+    }
+
+    // Заповнити кроки розв'язання
+    elSolutionSteps.innerHTML = task.steps.map(s => `<div class="solution-step">${s}</div>`).join('');
+  }
+
+  function checkAnswer() {
+    if (state.answered) return;
+    const task = state.currentTask;
+    const isMix = state.topic === 'mix';
+
+    if (task.mode === 'input') {
+      const raw = elInput.value.trim().toLowerCase().replace(/,/g, '.');
+      if (!raw) {
+        elFeedback.className = 'feedback show error';
+        elFeedback.textContent = 'Будь ласка, введіть відповідь перед перевіркою.';
+        return;
+      }
+
+      const normalizedUser = raw.split(';').map(s => s.trim()).filter(Boolean).sort().join(';');
+      const isRight = task.answers.some(ans => {
+        const normAns = ans.toLowerCase().split(';').map(s => s.trim()).filter(Boolean).sort().join(';');
+        return normAns === normalizedUser;
+      });
+
+      state.answered = true;
+      state.solved++;
+      elInput.disabled = true;
+      elBtnCheck.disabled = true;
+
+      if (isRight) {
+        state.correct++;
+        elInput.classList.add('correct');
+        elFeedback.className = 'feedback show success';
+        elFeedback.textContent = `Правильно! Відповідь: ${task.displayAnswer}.`;
+      } else {
+        elInput.classList.add('wrong');
+        elFeedback.className = 'feedback show error';
+        elFeedback.textContent = isMix
+          ? `Неправильно. Правильна відповідь: ${task.displayAnswer}.`
+          : `Неправильно. Правильна відповідь: ${task.displayAnswer}. Перегляньте розв'язання нижче.`;
+      }
+      if (!isMix) {
+        elSolutionBox.classList.add('show');
+      }
+      updateStats();
+
+    } else {
+      if (state.selectedOption === null) {
+        elFeedback.className = 'feedback show error';
+        elFeedback.textContent = 'Оберіть один із варіантів відповіді (А, Б, В або Г).';
+        return;
+      }
+
+      state.answered = true;
+      state.solved++;
+      elBtnCheck.disabled = true;
+
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === task.correctIndex) {
+          b.classList.add('correct');
+        } else if (idx === state.selectedOption) {
+          b.classList.add('wrong');
+        }
+      });
+
+      if (state.selectedOption === task.correctIndex) {
+        state.correct++;
+        elFeedback.className = 'feedback show success';
+        elFeedback.textContent = `Правильно! Вірний варіант — ${letters[task.correctIndex]}.`;
+      } else {
+        elFeedback.className = 'feedback show error';
+        elFeedback.textContent = isMix
+          ? `Помилка. Правильна відповідь — ${letters[task.correctIndex]}.`
+          : `Помилка. Правильна відповідь — ${letters[task.correctIndex]}. Зверніть увагу на пояснення нижче.`;
+      }
+      if (!isMix) {
+        elSolutionBox.classList.add('show');
+      }
+      updateStats();
+    }
+  }
+
+  // Події
+  elTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      elTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.topic = tab.dataset.topic;
+      loadNewTask();
+    });
+  });
+
+  elBtnCheck.addEventListener('click', checkAnswer);
+
+  elBtnSolution.addEventListener('click', () => {
+    if (state.topic === 'mix') return;
+    elSolutionBox.classList.toggle('show');
+  });
+
+  elBtnNext.addEventListener('click', loadNewTask);
+
+  elInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      checkAnswer();
+    }
+  });
+
+  // Запуск першого завдання
+  loadNewTask();
+</script>
+
+</body>
+</html>
