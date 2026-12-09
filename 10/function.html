@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгебра 10 клас — Функції та їх властивості</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Стилізовані математичні дроби */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            font-weight: 600;
+            line-height: 1.15;
+        }
+        .math-frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 1px 4px;
+        }
+        .math-frac > span:last-child {
+            padding: 1px 4px 0 4px;
+        }
+        .math-var {
+            font-style: italic;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.12em;
+        }
+        .math-sqrt {
+            display: inline-flex;
+            align-items: center;
+        }
+        .math-sqrt-radicand {
+            border-top: 1.5px solid currentColor;
+            padding-left: 2px;
+            padding-right: 2px;
+        }
+        /* Анімація появи карток */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Верхня навігаційна панель -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-200">
+                    ƒ(x)
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Алгебра • 10 клас</h1>
+                        <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-full border border-indigo-100">Генератор варіантів НМТ</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500">Тема: Функції та їх властивості, перетворення графіків</p>
+                </div>
+            </div>
+
+            <!-- Перемикач режимів роботи -->
+            <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist">
+                <button id="tab-photo" onclick="switchMode('photo')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+                    🎲 Тренажер завдань (1–3)
+                </button>
+                <button id="tab-practice" onclick="switchMode('practice')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    🎯 Додаткові тести (4–7)
+                </button>
+                <button id="tab-sandbox" onclick="switchMode('sandbox')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    📈 Лабораторія графіків
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Панель прогресу та балів -->
+    <div class="bg-indigo-950 text-white py-2.5 px-4 sm:px-6 shadow-inner">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex flex-wrap items-center gap-4">
+                <span class="flex items-center gap-1.5 text-indigo-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    Розв'язано завдань: <strong id="completed-count" class="text-white">0</strong>
+                </span>
+                <span class="flex items-center gap-1.5 text-indigo-200">
+                    Набрано балів: <strong id="score-count" class="text-amber-300">0</strong>
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="generateAllMainTasks()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition text-xs shadow-sm flex items-center gap-1.5">
+                    <span>🎲</span> Згенерувати новий варіант усіх завдань
+                </button>
+                <button onclick="toggleTheoryModal()" class="px-3 py-1.5 rounded-lg bg-indigo-800/80 hover:bg-indigo-700 text-indigo-100 font-medium transition text-xs border border-indigo-700">
+                    📖 Шпаргалка з теорії
+                </button>
+                <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-medium transition text-xs border border-slate-700">
+                    ↻ Скинути лічильник
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основний контент -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- СЕКЦІЯ 1: ДИНАМІЧНІ АНАЛОГІЧНІ ЗАВДАННЯ (1–3) -->
+        <section id="section-photo" class="space-y-8 animate-fade-in">
+
+            <!-- ЗАВДАННЯ 1 (Динамічний генератор: Парність і непарність за графіком) -->
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="card-task-1">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Завдання 1 • Варіант #<span id="t1-variant-num">1</span></span>
+                        <span class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">1 бал • Парність і непарність за графіком</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="status-task-1" class="text-xs font-semibold text-slate-400">Очікує відповіді</span>
+                        <button type="button" onclick="generateTask1()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs border border-indigo-200 transition flex items-center gap-1">
+                            <span>↻</span> Згенерувати нове завдання
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <h2 id="task1-question-title" class="text-base sm:text-lg font-bold text-slate-900 mb-4">
+                        Укажіть графік парної функції.
+                    </h2>
+
+                    <!-- Сітка 5 динамічних SVG-графіків (А-Д) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5" id="task1-options">
+                        <!-- Генерується динамічно через JS -->
+                    </div>
+
+                    <!-- Пояснення до Завдання 1 -->
+                    <div id="feedback-task-1" class="hidden mt-5 p-4 rounded-xl border text-sm"></div>
+                </div>
+            </article>
+
+            <!-- ЗАВДАННЯ 2 (Динамічний генератор: Обчислення значення функції f(x₀)) -->
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="card-task-2">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Завдання 2 • Варіант #<span id="t2-variant-num">1</span></span>
+                        <span class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">1 бал • Значення функції f(x₀)</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="status-task-2" class="text-xs font-semibold text-slate-400">Очікує відповіді</span>
+                        <button type="button" onclick="generateTask2()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs border border-indigo-200 transition flex items-center gap-1">
+                            <span>↻</span> Згенерувати нове завдання
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <h2 id="task2-question-title" class="text-base sm:text-lg font-bold text-slate-900 mb-5 flex flex-wrap items-center gap-1.5">
+                        <!-- Генерується динамічно через JS -->
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="task2-options">
+                        <!-- Генерується динамічно через JS -->
+                    </div>
+
+                    <div id="feedback-task-2" class="hidden mt-5 p-4 rounded-xl border text-sm"></div>
+                </div>
+            </article>
+
+            <!-- ЗАВДАННЯ 3 (Динамічний генератор: Встановлення відповідності перетворень) -->
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="card-task-3">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Завдання 3 (НМТ) • Варіант #<span id="t3-variant-num">1</span></span>
+                        <span class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200">4 бали • Геометричні перетворення графіків</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="status-task-3" class="text-xs font-semibold text-slate-400">Очікує заповнення таблиці</span>
+                        <button type="button" onclick="generateTask3()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs border border-indigo-200 transition flex items-center gap-1">
+                            <span>↻</span> Згенерувати нове завдання
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <h2 id="task3-question-title" class="text-base sm:text-lg font-bold text-slate-900 mb-5">
+                        <!-- Генерується динамічно через JS -->
+                    </h2>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Ліва колонка: 1-4 перетворення -->
+                        <div class="lg:col-span-5 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Геометричні перетворення (натисніть для підказки)</div>
+                            <div id="task3-descriptions" class="space-y-3">
+                                <!-- Генерується JS -->
+                            </div>
+                        </div>
+
+                        <!-- Центральна колонка: А-Д формули функцій -->
+                        <div class="lg:col-span-3 space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Формули функцій</div>
+                            <div id="task3-formulas" class="space-y-2.5">
+                                <!-- Генерується JS -->
+                            </div>
+                        </div>
+
+                        <!-- Права колонка: Бланк відповідей як на НМТ + Міні-графік -->
+                        <div class="lg:col-span-4 space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 text-center">Бланк відповідей (натисніть клітинку)</div>
+                                <table class="w-full border-collapse text-center">
+                                    <thead>
+                                        <tr>
+                                            <th class="p-1.5 text-xs font-bold text-slate-400"></th>
+                                            <th class="p-1.5 text-sm font-bold text-slate-700">А</th>
+                                            <th class="p-1.5 text-sm font-bold text-slate-700">Б</th>
+                                            <th class="p-1.5 text-sm font-bold text-slate-700">В</th>
+                                            <th class="p-1.5 text-sm font-bold text-slate-700">Г</th>
+                                            <th class="p-1.5 text-sm font-bold text-slate-700">Д</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matching-grid-body">
+                                        <!-- Генерується через JS -->
+                                    </tbody>
+                                </table>
+
+                                <button type="button" id="check-task3-btn" onclick="checkTask3()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                                    Перевірити відповідність
+                                </button>
+                            </div>
+
+                            <!-- Візуалізатор обраного графіка -->
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                                    <span class="font-semibold text-slate-600 shrink-0">Графік:</span>
+                                    <span id="mini-graph-label" class="font-bold text-indigo-600 truncate">Базова функція</span>
+                                </div>
+                                <svg id="mini-parabola-svg" viewBox="0 0 220 150" class="w-full h-auto bg-slate-50 rounded-lg border border-slate-100">
+                                    <!-- Сітка та осі малюються JS -->
+                                </svg>
+                                <div class="mt-1.5 flex items-center justify-center gap-4 text-[11px] text-slate-500">
+                                    <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-slate-400 inline-block border-b border-dashed"></span> Базова</span>
+                                    <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-indigo-600 inline-block"></span> Перетворена</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="feedback-task-3" class="hidden mt-5 p-4 rounded-xl border text-sm"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- СЕКЦІЯ 2: ДОДАТКОВІ ЗАВДАННЯ 10 КЛАСУ -->
+        <section id="section-practice" class="hidden space-y-6 animate-fade-in">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-indigo-950">Додатковий тренажер властивостей функцій</h2>
+                    <p class="text-xs sm:text-sm text-indigo-800/80">Закріпіть область визначення, монотонність, нулі функції та алгебраїчну перевірку парності.</p>
+                </div>
+                <button onclick="switchMode('photo')" class="px-3.5 py-2 rounded-xl bg-white text-indigo-700 font-semibold text-xs border border-indigo-200 hover:bg-indigo-100/50 transition self-start sm:self-auto">
+                    ← Повернутися до генератора (1–3)
+                </button>
+            </div>
+
+            <div id="extra-tasks-container" class="space-y-6">
+                <!-- Генерується динамічно через JS -->
+            </div>
+        </section>
+
+        <!-- СЕКЦІЯ 3: ІНТЕРАКТИВНИЙ СИМУЛЯТОР ГРАФІКІВ -->
+        <section id="section-sandbox" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Лабораторія геометричних перетворень графіків</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Змінюйте коефіцієнти та спостерігайте, як змінюється графік функції в реальному часі</p>
+                    </div>
+                    <button onclick="resetSandbox()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                        Скинути до базової
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Панель керування -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- Вибір типу базової функції -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Оберіть базову функцію f(x)</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" onclick="setSandboxBase('quad')" id="base-quad" class="sb-base-btn py-2 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 font-bold text-sm transition">
+                                    y = x²
+                                </button>
+                                <button type="button" onclick="setSandboxBase('sqrt')" id="base-sqrt" class="sb-base-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-indigo-300 transition">
+                                    y = √x
+                                </button>
+                                <button type="button" onclick="setSandboxBase('abs')" id="base-abs" class="sb-base-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-indigo-300 transition">
+                                    y = |x|
+                                </button>
+                                <button type="button" onclick="setSandboxBase('inv')" id="base-inv" class="sb-base-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-indigo-300 transition">
+                                    y = 1/x
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Поточна формула -->
+                        <div class="p-4 rounded-xl bg-indigo-950 text-white text-center shadow-inner">
+                            <div class="text-xs text-indigo-300 mb-1">Поточне рівняння графіка:</div>
+                            <div id="sandbox-formula-display" class="text-xl sm:text-2xl font-bold tracking-wide">
+                                y = x²
+                            </div>
+                        </div>
+
+                        <!-- Повзунок a (розтяг / стиск / симетрія) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-semibold text-slate-700">Коефіцієнт <span class="math-var">a</span> (розтяг / стиск):</span>
+                                <span id="val-a" class="font-bold text-indigo-600">1</span>
+                            </div>
+                            <input type="range" id="slider-a" min="-3" max="3" step="0.5" value="1" oninput="updateSandbox()" class="w-full accent-indigo-600 cursor-pointer">
+                            <p class="text-xs text-slate-500">Якщо |a| &gt; 1 — розтяг від осі Ox; якщо a &lt; 0 — симетрія відносно Ox.</p>
+                        </div>
+
+                        <!-- Повзунок h (зсув вздовж Ox) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-semibold text-slate-700">Зсув вздовж осі <span class="math-var">Ox</span> (<span class="math-var">h</span>):</span>
+                                <span id="val-h" class="font-bold text-indigo-600">0</span>
+                            </div>
+                            <input type="range" id="slider-h" min="-5" max="5" step="1" value="0" oninput="updateSandbox()" class="w-full accent-indigo-600 cursor-pointer">
+                            <p class="text-xs text-slate-500">f(x − h): додатне h зсуває вправо, від'ємне (x + |h|) — вліво.</p>
+                        </div>
+
+                        <!-- Повзунок k (зсув вздовж Oy) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-semibold text-slate-700">Зсув вздовж осі <span class="math-var">Oy</span> (<span class="math-var">k</span>):</span>
+                                <span id="val-k" class="font-bold text-indigo-600">0</span>
+                            </div>
+                            <input type="range" id="slider-k" min="-5" max="5" step="1" value="0" oninput="updateSandbox()" class="w-full accent-indigo-600 cursor-pointer">
+                            <p class="text-xs text-slate-500">f(x) + k: додатне k піднімає графік вгору, від'ємне — опускає вниз.</p>
+                        </div>
+
+                        <!-- Живі властивості побудованої функції -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                            <div class="font-bold text-slate-800">Властивості побудованої функції:</div>
+                            <div id="sb-prop-domain" class="text-slate-600">• Область визначення D(y): (−∞; +∞)</div>
+                            <div id="sb-prop-range" class="text-slate-600">• Область значень E(y): [0; +∞)</div>
+                            <div id="sb-prop-parity" class="text-slate-600">• Парність: Парна функція</div>
+                        </div>
+                    </div>
+
+                    <!-- Полотно координатної площини -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <svg id="sandbox-svg" viewBox="0 0 420 420" class="w-full max-w-[460px] h-auto bg-white rounded-2xl border-2 border-slate-200 shadow-inner">
+                            <!-- Координатна сітка та графік -->
+                        </svg>
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-600">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-4 h-0.5 bg-slate-400 inline-block border-b-2 border-dashed border-slate-400"></span>
+                                Базовий графік
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-4 h-1 bg-indigo-600 rounded inline-block"></span>
+                                Перетворений графік
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                                Вершина / початкова точка
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальне вікно зі шпаргалкою теорії -->
+    <div id="theory-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base sm:text-lg">📖 Довідник 10 класу: Властивості функцій</h3>
+                <button onclick="toggleTheoryModal()" class="w-8 h-8 rounded-lg bg-indigo-500 hover:bg-indigo-400 flex items-center justify-center font-bold text-lg">✕</button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">1. Парні та непарні функції</h4>
+                    <p>• Функція <span class="math-var">f</span> називається <strong>парною</strong>, якщо область визначення симетрична відносно нуля і <span class="math-var">f</span>(−<span class="math-var">x</span>) = <span class="math-var">f</span>(<span class="math-var">x</span>). Її графік симетричний відносно <strong>осі ординат (<span class="math-var">Oy</span>)</strong>.</p>
+                    <p class="mt-1">• Функція <span class="math-var">f</span> називається <strong>непарною</strong>, якщо <span class="math-var">f</span>(−<span class="math-var">x</span>) = −<span class="math-var">f</span>(<span class="math-var">x</span>). Її графік симетричний відносно <strong>початку координат (<span class="math-var">O</span>)</strong>.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">2. Геометричні перетворення графіка <span class="math-var">y</span> = <span class="math-var">f</span>(<span class="math-var">x</span>)</h4>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><span class="math-var">y</span> = <span class="math-var">f</span>(<span class="math-var">x</span>) + <span class="math-var">k</span> — паралельне перенесення вздовж осі <span class="math-var">Oy</span> на <span class="math-var">k</span> одиниць вгору (якщо <span class="math-var">k</span> &gt; 0) або вниз (якщо <span class="math-var">k</span> &lt; 0).</li>
+                        <li><span class="math-var">y</span> = <span class="math-var">f</span>(<span class="math-var">x</span> − <span class="math-var">h</span>) — перенесення вздовж осі <span class="math-var">Ox</span> на <span class="math-var">h</span> одиниць <strong>вправо</strong> (якщо <span class="math-var">h</span> &gt; 0). Наприклад, (<span class="math-var">x</span> + 3)<sup>2</sup> = (<span class="math-var">x</span> − (−3))<sup>2</sup> — зсув на 3 одиниці <strong>вліво</strong>!</li>
+                        <li><span class="math-var">y</span> = <span class="math-var">a</span> · <span class="math-var">f</span>(<span class="math-var">x</span>) — розтяг від осі <span class="math-var">Ox</span> у <span class="math-var">a</span> разів (при <span class="math-var">a</span> &gt; 1) або стиск до осі <span class="math-var">Ox</span> у 1/<span class="math-var">a</span> разів (при 0 &lt; <span class="math-var">a</span> &lt; 1).</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">3. Область визначення функції <span class="math-var">D</span>(<span class="math-var">f</span>)</h4>
+                    <p>• Знаменник дробу не може дорівнювати нулю: <span class="math-var">B</span>(<span class="math-var">x</span>) ≠ 0.</p>
+                    <p>• Підкореневий вираз кореня парного степеня має бути невід'ємним: <span class="math-var">A</span>(<span class="math-var">x</span>) ≥ 0.</p>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-right">
+                <button onclick="toggleTheoryModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">Зрозуміло</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальний стан тренажера
+        const state = {
+            totalCompleted: 0,
+            totalScore: 0,
+            t1Variant: 0,
+            t2Variant: 0,
+            t3Variant: 0,
+            task1: { answered: false, correct: false, choice: null, data: null },
+            task2: { answered: false, correct: false, choice: null, data: null },
+            task3: { answered: false, score: 0, selections: { 1: null, 2: null, 3: null, 4: null }, data: null },
+            extra: {}
+        };
+
+        const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];
+
+        // Допоміжна функція перемішування масиву (Фішер-Єйтс)
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // НСД для скорочення дробів
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        // Форматування раціонального числа num/den у красивий HTML
+        function formatFractionHtml(num, den) {
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            const divisor = gcd(num, den);
+            num = num / divisor;
+            den = den / divisor;
+
+            if (num === 0) return '0';
+            if (den === 1) return num < 0 ? `−${Math.abs(num)}` : `${num}`;
+
+            const sign = num < 0 ? '−' : '';
+            return `${sign}<span class="math-frac"><span>${Math.abs(num)}</span><span>${den}</span></span>`;
+        }
+
+        // Унікальний ключ дробу для уникнення дублікатів у варіантах відповідей
+        function fractionCanonicalKey(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            const d = gcd(num, den);
+            num /= d; den /= d;
+            if (num === 0) return '0/1';
+            return `${num}/${den}`;
+        }
+
+        // =========================================================================
+        // БЛОК 1: ГЕНЕРАТОР ЗАВДАННЯ НА ПАРНІСТЬ / НЕПАРНІСТЬ ЗА ГРАФІКОМ
+        // =========================================================================
+        const graphTemplates = {
+            even: [
+                {
+                    id: 'even_parabola_down',
+                    name: 'парабола, зміщена вниз по осі Oy',
+                    draw: () => `<path d="M 34 22 Q 70 135, 106 22" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'even_parabola_up_inv',
+                    name: 'перевернута парабола з вершиною на осі Oy',
+                    draw: () => `<path d="M 32 114 Q 70 12, 108 114" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'even_abs_shift',
+                    name: 'графік модуля, зміщений по осі Oy',
+                    draw: () => `<polyline points="26,34 70,96 114,34" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'even_w_curve',
+                    name: 'W-подібна крива, симетрична відносно Oy',
+                    draw: () => `<path d="M 28 28 Q 48 112, 70 68 Q 92 112, 112 28" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'even_m_broken',
+                    name: 'M-подібна ламана, симетрична відносно Oy',
+                    draw: () => `<polyline points="26,110 48,44 70,58 92,44 114,110" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'even_hyperbola_sq',
+                    name: 'графік вигляду y = 1/x², симетричний відносно Oy',
+                    draw: () => `
+                        <path d="M 20 62 Q 62 60, 64 18" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 120 62 Q 78 60, 76 18" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                    `
+                }
+            ],
+            odd: [
+                {
+                    id: 'odd_cubic',
+                    name: 'кубічна парабола, що проходить через точку O(0; 0)',
+                    draw: () => `<path d="M 38 118 C 54 116, 62 72, 70 68 C 78 64, 86 20, 102 18" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'odd_hyperbola_13',
+                    name: 'гіпербола в І та ІІІ координатних чвертях',
+                    draw: () => `
+                        <path d="M 75 18 Q 77 62, 120 63" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 65 118 Q 63 74, 20 73" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                    `
+                },
+                {
+                    id: 'odd_hyperbola_24',
+                    name: 'гіпербола в ІІ та ІV координатних чвертях',
+                    draw: () => `
+                        <path d="M 65 18 Q 63 62, 20 63" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M 75 118 Q 77 74, 120 73" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                    `
+                },
+                {
+                    id: 'odd_zigzag',
+                    name: 'ламана, симетрична відносно початку координат O(0; 0)',
+                    draw: () => `<polyline points="24,42 46,94 70,68 94,42 116,94" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'odd_sine_wave',
+                    name: 'хвиляста лінія, симетрична відносно точки O(0; 0)',
+                    draw: () => `<path d="M 22 68 Q 46 28, 70 68 Q 94 108, 118 68" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                }
+            ],
+            neither: [
+                {
+                    id: 'neither_parabola_right',
+                    name: 'парабола, зміщена вправо від осі Oy',
+                    draw: () => `<path d="M 52 24 Q 86 122, 120 24" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'neither_parabola_left',
+                    name: 'парабола, зміщена вліво від осі Oy',
+                    draw: () => `<path d="M 20 24 Q 54 122, 88 24" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'neither_sqrt',
+                    name: 'гілка кореня, визначена лише при x ≥ 0',
+                    draw: () => `<path d="M 70 68 Q 84 36, 122 26" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'neither_cubic_shifted',
+                    name: 'кубічна крива, піднята вгору (не проходить через початок координат)',
+                    draw: () => `<path d="M 42 106 C 52 72, 88 64, 98 18" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'neither_abs_shifted',
+                    name: 'кут (модуль), вершина якого зміщена праворуч',
+                    draw: () => `<polyline points="34,104 86,38 122,82" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
+                },
+                {
+                    id: 'neither_hole',
+                    name: 'крива з виколотою точкою лише з одного боку',
+                    draw: () => `
+                        <path d="M 30 28 Q 50 112, 70 72 Q 88 106, 104 54" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="104" cy="54" r="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+                    `
+                },
+                {
+                    id: 'neither_line',
+                    name: 'пряма, що не проходить через початок координат',
+                    draw: () => `<line x1="26" y1="98" x2="112" y2="22" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>`
+                }
+            ]
+        };
+
+        function buildTask1Svg(graphObj, highlightMode = null) {
+            // Центр координат строго у (70, 68) для всіх графіків, щоб симетрія була ідеально точною
+            const ox = 70, oy = 68;
+            let highlightSvg = '';
+            if (highlightMode === 'even') {
+                highlightSvg = `
+                    <line x1="${ox}" y1="12" x2="${ox}" y2="122" stroke="#10b981" stroke-width="3.5" stroke-opacity="0.45"/>
+                    <text x="${ox + 5}" y="22" font-size="9" font-weight="bold" fill="#059669">вісь симетрії</text>
+                `;
+            } else if (highlightMode === 'odd') {
+                highlightSvg = `
+                    <circle cx="${ox}" cy="${oy}" r="7" fill="#10b981" fill-opacity="0.35" stroke="#059669" stroke-width="1.5"/>
+                    <text x="${ox + 8}" y="${oy - 7}" font-size="9" font-weight="bold" fill="#059669">центр O</text>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 140 130" class="w-full max-w-[155px] h-auto">
+                    ${highlightSvg}
+                    <!-- Осі координат -->
+                    <line x1="12" y1="${oy}" x2="128" y2="${oy}" stroke="#475569" stroke-width="1.4"/>
+                    <polygon points="128,${oy} 122,${oy-3} 122,${oy+3}" fill="#475569"/>
+                    <text x="121" y="${oy+13}" font-size="11" font-style="italic" font-family="serif" fill="#0f172a">x</text>
+
+                    <line x1="${ox}" y1="122" x2="${ox}" y2="10" stroke="#475569" stroke-width="1.4"/>
+                    <polygon points="${ox},10 ${ox-3},16 ${ox+3},16" fill="#475569"/>
+                    <text x="${ox-13}" y="19" font-size="11" font-style="italic" font-family="serif" fill="#0f172a">y</text>
+                    <text x="${ox+4}" y="${oy+12}" font-size="10" font-style="italic" font-family="serif" fill="#334155">O</text>
+
+                    ${graphObj.draw()}
+                </svg>
+            `;
+        }
+
+        function generateTask1() {
+            state.t1Variant++;
+            document.getElementById('t1-variant-num').textContent = state.t1Variant;
+
+            // Випадково обираємо: парна ('even') або непарна ('odd')
+            const prevTarget = state.task1.data?.targetType;
+            const targetType = prevTarget === 'even' ? 'odd' : (prevTarget === 'odd' ? 'even' : pickRandom(['even', 'odd']));
+
+            const correctGraph = pickRandom(graphTemplates[targetType]);
+            const oppositeType = targetType === 'even' ? 'odd' : 'even';
+
+            // Беремо 1 графік протилежної парності + 3 графіки загального вигляду
+            const distractorOpposite = pickRandom(graphTemplates[oppositeType]);
+            const distractorsNeither = shuffleArray(graphTemplates.neither).slice(0, 3);
+
+            const mixedOptions = shuffleArray([
+                { ...correctGraph, isCorrect: true },
+                { ...distractorOpposite, isCorrect: false },
+                ...distractorsNeither.map(g => ({ ...g, isCorrect: false }))
+            ]);
+
+            const optionsWithLetters = mixedOptions.map((item, idx) => ({
+                ...item,
+                letter: LETTERS[idx]
+            }));
+
+            const correctLetter = optionsWithLetters.find(o => o.isCorrect).letter;
+
+            state.task1 = {
+                answered: false,
+                correct: false,
+                choice: null,
+                data: {
+                    targetType,
+                    correctLetter,
+                    correctGraph,
+                    options: optionsWithLetters
+                }
+            };
+
+            const titleEl = document.getElementById('task1-question-title');
+            titleEl.innerHTML = targetType === 'even'
+                ? 'Укажіть графік <span class="text-indigo-700 underline decoration-indigo-300 underline-offset-4">парної</span> функції.'
+                : 'Укажіть графік <span class="text-indigo-700 underline decoration-indigo-300 underline-offset-4">непарної</span> функції.';
+
+            const container = document.getElementById('task1-options');
+            container.innerHTML = optionsWithLetters.map(opt => `
+                <button type="button" onclick="selectTask1('${opt.letter}')" data-opt="${opt.letter}" class="t1-btn group flex flex-col items-center p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition-all text-left focus:outline-none">
+                    <span class="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-indigo-100 text-slate-700 group-hover:text-indigo-700 font-bold flex items-center justify-center mb-2 transition">${opt.letter}</span>
+                    <div id="t1-svg-wrap-${opt.letter}" class="w-full flex justify-center">
+                        ${buildTask1Svg(opt, null)}
+                    </div>
+                </button>
+            `).join('');
+
+            const fb = document.getElementById('feedback-task-1');
+            fb.classList.add('hidden');
+            const status = document.getElementById('status-task-1');
+            status.textContent = 'Очікує відповіді';
+            status.className = 'text-xs font-semibold text-slate-400';
+        }
+
+        function selectTask1(choice) {
+            if (state.task1.answered) return;
+            const { targetType, correctLetter, correctGraph } = state.task1.data;
+            const isCorrect = choice === correctLetter;
+
+            state.task1.answered = true;
+            state.task1.correct = isCorrect;
+            state.task1.choice = choice;
+
+            state.totalCompleted++;
+            if (isCorrect) state.totalScore += 1;
+            updateScoreHeader();
+
+            // Підсвічуємо вісь симетрії або центр O на правильному графіку
+            const correctSvgWrap = document.getElementById(`t1-svg-wrap-${correctLetter}`);
+            if (correctSvgWrap) {
+                correctSvgWrap.innerHTML = buildTask1Svg(correctGraph, targetType);
+            }
+
+            document.querySelectorAll('.t1-btn').forEach(btn => {
+                const opt = btn.getAttribute('data-opt');
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400');
+                if (opt === correctLetter) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/70');
+                } else if (opt === choice && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/70');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            const fb = document.getElementById('feedback-task-1');
+            const status = document.getElementById('status-task-1');
+            fb.classList.remove('hidden');
+
+            const ruleText = targetType === 'even'
+                ? `Графік <strong>парної</strong> функції завжди симетричний відносно <strong>осі ординат (<span class="math-var">Oy</span>)</strong>, оскільки <span class="math-var">f</span>(−<span class="math-var">x</span>) = <span class="math-var">f</span>(<span class="math-var">x</span>). На рисунку <strong>${correctLetter}</strong> зображено ${correctGraph.name}.`
+                : `Графік <strong>непарної</strong> функції завжди симетричний відносно <strong>початку координат (<span class="math-var">O</span>(0; 0))</strong>, оскільки <span class="math-var">f</span>(−<span class="math-var">x</span>) = −<span class="math-var">f</span>(<span class="math-var">x</span>). На рисунку <strong>${correctLetter}</strong> зображено ${correctGraph.name}.`;
+
+            if (isCorrect) {
+                status.textContent = '✓ Правильно (+1 бал)';
+                status.className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm';
+                fb.innerHTML = `<strong>Чудово! Правильна відповідь: ${correctLetter}.</strong><br>${ruleText}`;
+            } else {
+                status.textContent = '✕ Помилка (0 балів)';
+                status.className = 'text-xs font-bold text-rose-600';
+                fb.className = 'mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm';
+                fb.innerHTML = `<strong>Не зовсім. Ви обрали ${choice}, а правильна відповідь — ${correctLetter}.</strong><br>${ruleText}`;
+            }
+        }
+
+        // =========================================================================
+        // БЛОК 2: ГЕНЕРАТОР ЗАВДАННЯ НА ОБЧИСЛЕННЯ ЗНАЧЕННЯ ФУНКЦІЇ f(x₀)
+        // =========================================================================
+        function generateTask2() {
+            state.t2Variant++;
+            document.getElementById('t2-variant-num').textContent = state.t2Variant;
+
+            const templates = [
+                // Тип 1: f(x) = -x / (x + a)
+                () => {
+                    const x0 = pickRandom([-4, -3, -2, 2, 3, 4]);
+                    let a = pickRandom([-4, -3, -2, -1, 1, 2, 3, 4]);
+                    while (x0 + a === 0 || x0 + a === 1 || x0 + a === -1) {
+                        a = pickRandom([-4, -3, -2, -1, 1, 2, 3, 4]);
+                    }
+                    const signA = a > 0 ? `+ ${a}` : `− ${Math.abs(a)}`;
+                    const formulaHtml = `<span class="math-var">f</span>(<span class="math-var">x</span>) = −<span class="math-frac"><span><span class="math-var">x</span></span><span><span class="math-var">x</span> ${signA}</span></span>`;
+
+                    const num = -x0;
+                    const den = x0 + a;
+                    const steps = [
+                        `1. Підставимо <span class="math-var">x</span> = ${x0 < 0 ? '−' + Math.abs(x0) : x0} у формулу функції:`,
+                        `<span class="math-var">f</span>(${x0 < 0 ? '−' + Math.abs(x0) : x0}) = −<span class="math-frac"><span>${x0 < 0 ? '−' + Math.abs(x0) : x0}</span><span>${x0 < 0 ? '−' + Math.abs(x0) : x0} ${signA}</span></span> = −<span class="math-frac"><span>${x0 < 0 ? '−' + Math.abs(x0) : x0}</span><span>${den < 0 ? '−' + Math.abs(den) : den}</span></span> = ${formatFractionHtml(num, den)}.`
+                    ];
+
+                    // Типові помилки
+                    const mistakes = [
+                        { num: -num, den: den },        // загублений мінус перед дробом
+                        { num: x0, den: -x0 + a },      // помилка підстановки знака в знаменник
+                        { num: den, den: num },         // перевернутий дріб
+                        { num: num, den: x0 - a },      // переплутаний знак a
+                        { num: -num, den: x0 - a }
+                    ];
+                    return { x0, formulaHtml, num, den, steps, mistakes };
+                },
+                // Тип 2: f(x) = (k*x + b) / (x - c)
+                () => {
+                    const k = pickRandom([-3, -2, 2, 3]);
+                    const b = pickRandom([-5, -4, -3, -1, 1, 3, 4, 5]);
+                    const c = pickRandom([-3, -2, -1, 1, 2, 3]);
+                    let x0 = pickRandom([-3, -2, -1, 1, 2, 3]);
+                    while (x0 - c === 0 || k * x0 + b === 0) {
+                        x0 = pickRandom([-3, -2, -1, 1, 2, 3]);
+                    }
+                    const kStr = k === -1 ? '−' : `${k}`;
+                    const bStr = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+                    const cStr = c > 0 ? `− ${c}` : `+ ${Math.abs(c)}`;
+                    const formulaHtml = `<span class="math-var">f</span>(<span class="math-var">x</span>) = <span class="math-frac"><span>${kStr}<span class="math-var">x</span> ${bStr}</span><span><span class="math-var">x</span> ${cStr}</span></span>`;
+
+                    const num = k * x0 + b;
+                    const den = x0 - c;
+                    const x0Fmt = x0 < 0 ? `(−${Math.abs(x0)})` : `${x0}`;
+                    const steps = [
+                        `1. Обчислимо чисельник при <span class="math-var">x</span> = ${x0 < 0 ? '−' + Math.abs(x0) : x0}: ${k} · ${x0Fmt} ${bStr} = ${k * x0} ${bStr} = ${num}.`,
+                        `2. Обчислимо знаменник: ${x0 < 0 ? '−' + Math.abs(x0) : x0} ${cStr} = ${den}.`,
+                        `3. Отримуємо значення дробу: <span class="math-var">f</span>(${x0 < 0 ? '−' + Math.abs(x0) : x0}) = <span class="math-frac"><span>${num}</span><span>${den}</span></span> = ${formatFractionHtml(num, den)}.`
+                    ];
+
+                    const mistakes = [
+                        { num: -num, den: den },
+                        { num: -k * x0 + b, den: den },
+                        { num: num, den: x0 + c },
+                        { num: den, den: num },
+                        { num: k * x0 - b, den: den }
+                    ];
+                    return { x0, formulaHtml, num, den, steps, mistakes };
+                },
+                // Тип 3: f(x) = (x² - a) / (x + b)
+                () => {
+                    const a = pickRandom([1, 2, 3, 5, 7]);
+                    const b = pickRandom([-3, -2, -1, 1, 2, 3]);
+                    let x0 = pickRandom([-3, -2, 2, 3]);
+                    while (x0 + b === 0 || x0 * x0 - a === 0) {
+                        x0 = pickRandom([-3, -2, 2, 3]);
+                    }
+                    const bStr = b > 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+                    const formulaHtml = `<span class="math-var">f</span>(<span class="math-var">x</span>) = <span class="math-frac"><span><span class="math-var">x</span><sup>2</sup> − ${a}</span><span><span class="math-var">x</span> ${bStr}</span></span>`;
+
+                    const num = x0 * x0 - a;
+                    const den = x0 + b;
+                    const x0Fmt = x0 < 0 ? `(−${Math.abs(x0)})` : `${x0}`;
+                    const steps = [
+                        `1. Підставимо <span class="math-var">x</span> = ${x0 < 0 ? '−' + Math.abs(x0) : x0} у чисельник (пам'ятаємо, що квадрат від'ємного числа є додатним): ${x0Fmt}<sup>2</sup> − ${a} = ${x0 * x0} − ${a} = ${num}.`,
+                        `2. Обчислимо знаменник: ${x0 < 0 ? '−' + Math.abs(x0) : x0} ${bStr} = ${den}.`,
+                        `3. Ділимо чисельник на знаменник: <span class="math-frac"><span>${num}</span><span>${den}</span></span> = ${formatFractionHtml(num, den)}.`
+                    ];
+
+                    const mistakes = [
+                        { num: -(x0 * x0) - a, den: den }, // піднесли -x в квадрат з мінусом!
+                        { num: -num, den: den },
+                        { num: num, den: x0 - b },
+                        { num: x0 * x0 + a, den: den },
+                        { num: den, den: num }
+                    ];
+                    return { x0, formulaHtml, num, den, steps, mistakes };
+                }
+            ];
+
+            const generated = pickRandom(templates)();
+            const correctKey = fractionCanonicalKey(generated.num, generated.den);
+            const usedKeys = new Set([correctKey]);
+            const finalOptions = [{
+                html: formatFractionHtml(generated.num, generated.den),
+                isCorrect: true
+            }];
+
+            // Додаємо унікальні дистрактори (помилки)
+            for (const m of generated.mistakes) {
+                if (m.den === 0) continue;
+                const k = fractionCanonicalKey(m.num, m.den);
+                if (!usedKeys.has(k)) {
+                    usedKeys.add(k);
+                    finalOptions.push({
+                        html: formatFractionHtml(m.num, m.den),
+                        isCorrect: false
+                    });
+                }
+                if (finalOptions.length === 5) break;
+            }
+
+            // Якщо раптом не вистачило до 5 унікальних варіантів, доповнюємо сусідніми дробами
+            let fallbackOffset = 1;
+            while (finalOptions.length < 5) {
+                const candNum = generated.num + fallbackOffset;
+                const candDen = generated.den;
+                const k = fractionCanonicalKey(candNum, candDen);
+                if (!usedKeys.has(k)) {
+                    usedKeys.add(k);
+                    finalOptions.push({
+                        html: formatFractionHtml(candNum, candDen),
+                        isCorrect: false
+                    });
+                }
+                fallbackOffset = fallbackOffset > 0 ? -fallbackOffset : -fallbackOffset + 1;
+            }
+
+            const shuffledOptions = shuffleArray(finalOptions).map((opt, idx) => ({
+                ...opt,
+                letter: LETTERS[idx]
+            }));
+
+            const correctLetter = shuffledOptions.find(o => o.isCorrect).letter;
+            const correctHtml = shuffledOptions.find(o => o.isCorrect).html;
+
+            state.task2 = {
+                answered: false,
+                correct: false,
+                choice: null,
+                data: {
+                    ...generated,
+                    correctLetter,
+                    correctHtml,
+                    options: shuffledOptions
+                }
+            };
+
+            const x0Display = generated.x0 < 0 ? `−${Math.abs(generated.x0)}` : `${generated.x0}`;
+            document.getElementById('task2-question-title').innerHTML = `
+                <span>Функція задана формулою</span>
+                <span class="inline-flex items-center bg-slate-100 px-3 py-1 rounded-lg text-slate-900 border border-slate-200">
+                    ${generated.formulaHtml}
+                </span>.
+                <span>Знайдіть <span class="math-var">f</span>(${x0Display}).</span>
+            `;
+
+            document.getElementById('task2-options').innerHTML = shuffledOptions.map(opt => `
+                <button type="button" onclick="selectTask2('${opt.letter}')" data-opt="${opt.letter}" class="t2-btn flex flex-col items-center justify-center p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition-all">
+                    <span class="text-xs font-bold text-slate-400 mb-1.5">${opt.letter}</span>
+                    <span class="text-lg font-bold text-slate-800 flex items-center">
+                        ${opt.html}
+                    </span>
+                </button>
+            `).join('');
+
+            document.getElementById('feedback-task-2').classList.add('hidden');
+            const status = document.getElementById('status-task-2');
+            status.textContent = 'Очікує відповіді';
+            status.className = 'text-xs font-semibold text-slate-400';
+        }
+
+        function selectTask2(choice) {
+            if (state.task2.answered) return;
+            const { correctLetter, correctHtml, steps } = state.task2.data;
+            const isCorrect = choice === correctLetter;
+
+            state.task2.answered = true;
+            state.task2.correct = isCorrect;
+            state.task2.choice = choice;
+
+            state.totalCompleted++;
+            if (isCorrect) state.totalScore += 1;
+            updateScoreHeader();
+
+            document.querySelectorAll('.t2-btn').forEach(btn => {
+                const opt = btn.getAttribute('data-opt');
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400');
+                if (opt === correctLetter) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/70');
+                } else if (opt === choice && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/70');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            const fb = document.getElementById('feedback-task-2');
+            const status = document.getElementById('status-task-2');
+            fb.classList.remove('hidden');
+
+            const stepsHtml = `
+                <div class="mt-2 pt-2 border-t border-current/15 space-y-1">
+                    <div><strong>Покрокове обчислення:</strong></div>
+                    ${steps.map(s => `<div class="pl-2">${s}</div>`).join('')}
+                </div>
+            `;
+
+            if (isCorrect) {
+                status.textContent = '✓ Правильно (+1 бал)';
+                status.className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm';
+                fb.innerHTML = `<strong>Абсолютно вірно! Відповідь: ${correctLetter} (${correctHtml}).</strong>${stepsHtml}`;
+            } else {
+                status.textContent = '✕ Помилка (0 балів)';
+                status.className = 'text-xs font-bold text-rose-600';
+                fb.className = 'mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm';
+                fb.innerHTML = `<strong>Помилка! Ви обрали ${choice}, а правильна відповідь — ${correctLetter} (${correctHtml}).</strong>${stepsHtml}`;
+            }
+        }
+
+        // =========================================================================
+        // БЛОК 3: ГЕНЕРАТОР ВІДПОВІДНОСТІ (ПЕРЕТВОРЕННЯ ГРАФІКІВ, НМТ)
+        // =========================================================================
+        const baseFunctionConfigs = [
+            {
+                id: 'quad',
+                nameHtml: '<span class="math-var">y</span> = <span class="math-var">x</span><sup>2</sup>',
+                plainName: 'y = x²',
+                formatFormula: (a, h, k) => {
+                    const aStr = a === 1 ? '' : (a === -1 ? '−' : `${a}`);
+                    const xPart = h === 0 ? '<span class="math-var">x</span><sup>2</sup>' : `(<span class="math-var">x</span> ${h > 0 ? '− ' + h : '+ ' + Math.abs(h)})<sup>2</sup>`;
+                    const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+                    return `<span class="math-var">y</span> = ${aStr}${xPart}${kStr}`;
+                },
+                evalBase: (x) => x * x
+            },
+            {
+                id: 'sqrt',
+                nameHtml: '<span class="math-var">y</span> = √<span class="math-var">x</span>',
+                plainName: 'y = √x',
+                formatFormula: (a, h, k) => {
+                    const aStr = a === 1 ? '' : (a === -1 ? '−' : `${a}`);
+                    const inner = h === 0 ? '<span class="math-var">x</span>' : `<span class="math-var">x</span> ${h > 0 ? '− ' + h : '+ ' + Math.abs(h)}`;
+                    const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+                    return `<span class="math-var">y</span> = ${aStr}<span class="math-sqrt">√<span class="math-sqrt-radicand">${inner}</span></span>${kStr}`;
+                },
+                evalBase: (x) => (x >= 0 ? Math.sqrt(x) : null)
+            },
+            {
+                id: 'abs',
+                nameHtml: '<span class="math-var">y</span> = |<span class="math-var">x</span>|',
+                plainName: 'y = |x|',
+                formatFormula: (a, h, k) => {
+                    const aStr = a === 1 ? '' : (a === -1 ? '−' : `${a}`);
+                    const inner = h === 0 ? '<span class="math-var">x</span>' : `<span class="math-var">x</span> ${h > 0 ? '− ' + h : '+ ' + Math.abs(h)}`;
+                    const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+                    return `<span class="math-var">y</span> = ${aStr}|${inner}|${kStr}`;
+                },
+                evalBase: (x) => Math.abs(x)
+            },
+            {
+                id: 'inv',
+                nameHtml: '<span class="math-var">y</span> = <span class="math-frac"><span>1</span><span><span class="math-var">x</span></span></span>',
+                plainName: 'y = 1/x',
+                formatFormula: (a, h, k) => {
+                    const num = a === -1 ? '−1' : `${a}`;
+                    const den = h === 0 ? '<span class="math-var">x</span>' : `<span class="math-var">x</span> ${h > 0 ? '− ' + h : '+ ' + Math.abs(h)}`;
+                    const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+                    return `<span class="math-var">y</span> = <span class="math-frac"><span>${num}</span><span>${den}</span></span>${kStr}`;
+                },
+                evalBase: (x) => (Math.abs(x) > 0.12 ? 1 / x : null)
+            }
+        ];
+
+        function pluralUnits(n) {
+            const absN = Math.abs(n);
+            if (absN === 1) return 'одиницю';
+            if (absN >= 2 && absN <= 4) return 'одиниці';
+            return 'одиниць';
+        }
+
+        function pluralTimes(n) {
+            const absN = Math.abs(n);
+            if (absN >= 2 && absN <= 4) return 'рази';
+            return 'разів';
+        }
+
+        function generateTask3() {
+            state.t3Variant++;
+            document.getElementById('t3-variant-num').textContent = state.t3Variant;
+
+            const baseCfg = pickRandom(baseFunctionConfigs);
+            const m = pickRandom([2, 3, 4]); // зсув по Ox
+            const k = pickRandom([2, 3, 4]); // зсув по Oy
+            const n = pickRandom([2, 3, 4]); // розтяг по Oy
+
+            // Банк різних типів перетворень
+            const pool = [
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Oy</span> на ${k} ${pluralUnits(k)} вгору`,
+                    a: 1, h: 0, k: k,
+                    trap: { a: 1, h: 0, k: -k },
+                    explain: `Перенесення вздовж <span class="math-var">Oy</span> на ${k} вгору додає +${k} до всієї функції.`
+                },
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Oy</span> на ${k} ${pluralUnits(k)} вниз`,
+                    a: 1, h: 0, k: -k,
+                    trap: { a: 1, h: 0, k: k },
+                    explain: `Перенесення вздовж <span class="math-var">Oy</span> на ${k} вниз віднімає ${k} від усієї функції.`
+                },
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Ox</span> на ${m} ${pluralUnits(m)} вліво`,
+                    a: 1, h: -m, k: 0,
+                    trap: { a: 1, h: m, k: 0 },
+                    explain: `Зсув вздовж <span class="math-var">Ox</span> на ${m} вліво замінює <span class="math-var">x</span> на (<span class="math-var">x</span> + ${m}).`
+                },
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Ox</span> на ${m} ${pluralUnits(m)} вправо`,
+                    a: 1, h: m, k: 0,
+                    trap: { a: 1, h: -m, k: 0 },
+                    explain: `Зсув вздовж <span class="math-var">Ox</span> на ${m} вправо замінює <span class="math-var">x</span> на (<span class="math-var">x</span> − ${m}).`
+                },
+                {
+                    desc: `Графік функції розтягли від осі <span class="math-var">Ox</span> у ${n} ${pluralTimes(n)}`,
+                    a: n, h: 0, k: 0,
+                    trap: { a: -n, h: 0, k: 0 },
+                    explain: `Розтяг від осі <span class="math-var">Ox</span> у ${n} ${pluralTimes(n)} множить функцію на коефіцієнт ${n}.`
+                },
+                {
+                    desc: `Графік функції симетрично відобразили відносно осі <span class="math-var">Ox</span>`,
+                    a: -1, h: 0, k: 0,
+                    trap: { a: 1, h: 0, k: -1 },
+                    explain: `Симетрія відносно осі <span class="math-var">Ox</span> змінює знак усієї функції на протилежний (множення на −1).`
+                },
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Ox</span> на ${m} ${pluralUnits(m)} вправо, а потім вздовж осі <span class="math-var">Oy</span> на ${k} ${pluralUnits(k)} вгору`,
+                    a: 1, h: m, k: k,
+                    trap: { a: 1, h: -m, k: k },
+                    explain: `На ${m} вправо дає (<span class="math-var">x</span> − ${m}), а на ${k} вгору додає +${k}.`
+                },
+                {
+                    desc: `Графік функції перенесли вздовж осі <span class="math-var">Ox</span> на ${m} ${pluralUnits(m)} вліво, а потім вздовж осі <span class="math-var">Oy</span> на ${k} ${pluralUnits(k)} вниз`,
+                    a: 1, h: -m, k: -k,
+                    trap: { a: 1, h: m, k: -k },
+                    explain: `На ${m} вліво дає (<span class="math-var">x</span> + ${m}), а на ${k} вниз віднімає ${k}.`
+                }
+            ];
+
+            // Обираємо 4 унікальні перетворення
+            const chosen4 = shuffleArray(pool).slice(0, 4);
+            const usedFormulas = new Set();
+
+            const items1to4 = chosen4.map((item, idx) => {
+                const fHtml = baseCfg.formatFormula(item.a, item.h, item.k);
+                usedFormulas.add(fHtml);
+                return {
+                    row: idx + 1,
+                    desc: item.desc,
+                    a: item.a,
+                    h: item.h,
+                    k: item.k,
+                    formulaHtml: fHtml,
+                    explain: item.explain
+                };
+            });
+
+            // Створюємо 5-ту формулу-пастку, яка гарантовано відрізняється від 4 правильних
+            let trapObj = null;
+            for (const item of chosen4) {
+                const candidateHtml = baseCfg.formatFormula(item.trap.a, item.trap.h, item.trap.k);
+                if (!usedFormulas.has(candidateHtml)) {
+                    trapObj = {
+                        a: item.trap.a,
+                        h: item.trap.h,
+                        k: item.trap.k,
+                        formulaHtml: candidateHtml,
+                        isTrap: true
+                    };
+                    usedFormulas.add(candidateHtml);
+                    break;
+                }
+            }
+            if (!trapObj) {
+                const fallbackHtml = baseCfg.formatFormula(-2, 0, 1);
+                trapObj = { a: -2, h: 0, k: 1, formulaHtml: fallbackHtml, isTrap: true };
+            }
+
+            // Перемішуємо 5 формул (А-Д)
+            const formulasAD = shuffleArray([
+                ...items1to4.map(it => ({
+                    a: it.a,
+                    h: it.h,
+                    k: it.k,
+                    formulaHtml: it.formulaHtml,
+                    sourceRow: it.row,
+                    isTrap: false
+                })),
+                trapObj
+            ]).map((f, idx) => ({
+                ...f,
+                letter: LETTERS[idx]
+            }));
+
+            const correctMap = {};
+            items1to4.forEach(it => {
+                const match = formulasAD.find(f => !f.isTrap && f.sourceRow === it.row);
+                correctMap[it.row] = match.letter;
+            });
+
+            state.task3 = {
+                answered: false,
+                score: 0,
+                selections: { 1: null, 2: null, 3: null, 4: null },
+                data: {
+                    baseCfg,
+                    items1to4,
+                    formulasAD,
+                    correctMap
+                }
+            };
+
+            // Оновлюємо заголовок
+            document.getElementById('task3-question-title').innerHTML = `
+                Установіть відповідність між геометричними перетвореннями графіка функції
+                <span class="inline-flex items-center bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200 text-indigo-800">${baseCfg.nameHtml}</span>
+                (1–4) і функціями, графіки яких отримані в результаті цих перетворень (А–Д).
+            `;
+
+            // Рендеримо опис 1–4
+            document.getElementById('task3-descriptions').innerHTML = items1to4.map(it => `
+                <button type="button" onclick="previewTask3Row(${it.row})" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 flex gap-3 items-start text-left transition group">
+                    <span class="w-6 h-6 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${it.row}</span>
+                    <p class="text-sm text-slate-800 group-hover:text-indigo-950">${it.desc}</p>
+                </button>
+            `).join('');
+
+            // Рендеримо формули А–Д
+            document.getElementById('task3-formulas').innerHTML = formulasAD.map(f => `
+                <button type="button" onclick="previewTask3Letter('${f.letter}')" class="w-full p-3 rounded-xl bg-white hover:bg-indigo-50/60 border border-slate-200 flex items-center justify-between transition text-left group">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-md bg-slate-200 group-hover:bg-indigo-200 text-slate-800 font-bold text-xs flex items-center justify-center">${f.letter}</span>
+                        <span class="text-sm font-semibold text-slate-900">${f.formulaHtml}</span>
+                    </div>
+                    <span class="text-[11px] text-indigo-600 opacity-0 group-hover:opacity-100 font-medium">Графік ↗</span>
+                </button>
+            `).join('');
+
+            renderMatchingGrid();
+            drawTask3MiniGraph(null);
+
+            const checkBtn = document.getElementById('check-task3-btn');
+            checkBtn.disabled = false;
+            checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            checkBtn.textContent = 'Перевірити відповідність';
+
+            document.getElementById('feedback-task-3').classList.add('hidden');
+            const status = document.getElementById('status-task-3');
+            status.textContent = 'Очікує заповнення таблиці';
+            status.className = 'text-xs font-semibold text-slate-400';
+        }
+
+        function renderMatchingGrid() {
+            const tbody = document.getElementById('matching-grid-body');
+            tbody.innerHTML = '';
+
+            for (let row = 1; row <= 4; row++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="p-1.5 font-bold text-sm text-slate-700">${row}</td>`;
+
+                LETTERS.forEach(col => {
+                    const td = document.createElement('td');
+                    td.className = 'p-1';
+                    const isSelected = state.task3.selections[row] === col;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = `cell-${row}-${col}`;
+                    btn.onclick = () => toggleMatchCell(row, col);
+                    btn.className = `w-9 h-9 rounded-lg border-2 font-bold text-sm transition flex items-center justify-center mx-auto ${
+                        isSelected
+                            ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                            : 'border-slate-300 bg-white hover:border-indigo-400 text-transparent'
+                    }`;
+                    btn.textContent = isSelected ? '✕' : '•';
+
+                    td.appendChild(btn);
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            }
+        }
+
+        function toggleMatchCell(row, col) {
+            if (state.task3.answered) return;
+            state.task3.selections[row] = state.task3.selections[row] === col ? null : col;
+            renderMatchingGrid();
+            previewTask3Letter(col);
+        }
+
+        function previewTask3Letter(letter) {
+            const fObj = state.task3.data.formulasAD.find(f => f.letter === letter);
+            if (fObj) {
+                drawTask3MiniGraph({ a: fObj.a, h: fObj.h, k: fObj.k, title: `Варіант ${letter}` });
+            }
+        }
+
+        function previewTask3Row(row) {
+            const rObj = state.task3.data.items1to4.find(it => it.row === row);
+            if (rObj) {
+                drawTask3MiniGraph({ a: rObj.a, h: rObj.h, k: rObj.k, title: `Перетворення №${row}` });
+            }
+        }
+
+        function drawTask3MiniGraph(transform) {
+            const svg = document.getElementById('mini-parabola-svg');
+            const label = document.getElementById('mini-graph-label');
+            const baseCfg = state.task3.data.baseCfg;
+
+            label.textContent = transform ? `${transform.title} (${baseCfg.plainName})` : `${baseCfg.plainName} (базова)`;
+
+            const ox = 110, oy = 82, scale = 13;
+            let gridHtml = '';
+
+            // Сітка
+            for (let x = -7; x <= 7; x++) {
+                const px = ox + x * scale;
+                gridHtml += `<line x1="${px}" y1="8" x2="${px}" y2="142" stroke="#e2e8f0" stroke-width="0.8"/>`;
+            }
+            for (let y = -4; y <= 5; y++) {
+                const py = oy - y * scale;
+                gridHtml += `<line x1="12" y1="${py}" x2="208" y2="${py}" stroke="#e2e8f0" stroke-width="0.8"/>`;
+            }
+
+            // Осі
+            gridHtml += `
+                <line x1="12" y1="${oy}" x2="208" y2="${oy}" stroke="#475569" stroke-width="1.3"/>
+                <polygon points="208,${oy} 202,${oy-3} 202,${oy+3}" fill="#475569"/>
+                <line x1="${ox}" y1="142" x2="${ox}" y2="8" stroke="#475569" stroke-width="1.3"/>
+                <polygon points="${ox},8 ${ox-3},14 ${ox+3},14" fill="#475569"/>
+            `;
+
+            // Малювання кривої з розривами (важливо для гіперболи 1/x та кореня √x)
+            const renderCurve = (evalFn, strokeColor, strokeWidth, dashArray = '') => {
+                let segments = [];
+                let currentSeg = [];
+                for (let x = -8; x <= 8; x += 0.08) {
+                    const y = evalFn(x);
+                    if (y === null || !isFinite(y)) {
+                        if (currentSeg.length > 1) segments.push(currentSeg);
+                        currentSeg = [];
+                        continue;
+                    }
+                    const px = ox + x * scale;
+                    const py = oy - y * scale;
+                    if (py >= 6 && py <= 144 && px >= 10 && px <= 210) {
+                        currentSeg.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+                    } else {
+                        if (currentSeg.length > 1) segments.push(currentSeg);
+                        currentSeg = [];
+                    }
+                }
+                if (currentSeg.length > 1) segments.push(currentSeg);
+
+                return segments.map(pts =>
+                    `<polyline points="${pts.join(' ')}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" ${dashArray ? `stroke-dasharray="${dashArray}"` : ''} stroke-linecap="round"/>`
+                ).join('');
+            };
+
+            // Базовий графік
+            gridHtml += renderCurve((x) => baseCfg.evalBase(x), '#94a3b8', 1.6, '4,3');
+
+            // Перетворений графік
+            if (transform) {
+                gridHtml += renderCurve((x) => {
+                    const raw = baseCfg.evalBase(x - transform.h);
+                    return raw === null ? null : transform.a * raw + transform.k;
+                }, '#4f46e5', 2.4);
+
+                // Опорна точка (h, k)
+                const vx = ox + transform.h * scale;
+                const vy = oy - transform.k * scale;
+                if (vx >= 10 && vx <= 210 && vy >= 6 && vy <= 144) {
+                    gridHtml += `<circle cx="${vx}" cy="${vy}" r="3.5" fill="#e11d48"/>`;
+                }
+            }
+
+            svg.innerHTML = gridHtml;
+        }
+
+        function checkTask3() {
+            const sel = state.task3.selections;
+            if (!sel[1] || !sel[2] || !sel[3] || !sel[4]) {
+                const fb = document.getElementById('feedback-task-3');
+                fb.classList.remove('hidden');
+                fb.className = 'mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-sm';
+                fb.innerHTML = '⚠️ Будь ласка, оберіть по одній відповіді для кожного з 4 рядків (1–4) перед перевіркою.';
+                return;
+            }
+
+            if (state.task3.answered) return;
+
+            const { correctMap, items1to4 } = state.task3.data;
+            let pts = 0;
+
+            for (let r = 1; r <= 4; r++) {
+                const userCol = sel[r];
+                const corrCol = correctMap[r];
+                if (userCol === corrCol) pts++;
+
+                LETTERS.forEach(c => {
+                    const cell = document.getElementById(`cell-${r}-${c}`);
+                    cell.disabled = true;
+                    if (c === corrCol) {
+                        cell.className = 'w-9 h-9 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-sm flex items-center justify-center mx-auto';
+                        cell.textContent = '✓';
+                    } else if (c === userCol && userCol !== corrCol) {
+                        cell.className = 'w-9 h-9 rounded-lg border-2 border-rose-500 bg-rose-500 text-white font-bold text-sm flex items-center justify-center mx-auto';
+                        cell.textContent = '✕';
+                    }
+                });
+            }
+
+            state.task3.answered = true;
+            state.task3.score = pts;
+            state.totalCompleted++;
+            state.totalScore += pts;
+            updateScoreHeader();
+
+            const checkBtn = document.getElementById('check-task3-btn');
+            checkBtn.disabled = true;
+            checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            checkBtn.textContent = 'Відповідь перевірено';
+
+            const status = document.getElementById('status-task-3');
+            status.textContent = `Результат: ${pts} з 4 балів`;
+            status.className = pts === 4 ? 'text-xs font-bold text-emerald-600' : 'text-xs font-bold text-indigo-600';
+
+            const summaryPairs = [1, 2, 3, 4].map(r => `${r}–${correctMap[r]}`).join(', ');
+            const explainList = items1to4.map(it =>
+                `<li><strong>${it.row} → ${correctMap[it.row]} (${it.formulaHtml}):</strong> ${it.explain}</li>`
+            ).join('');
+
+            const fb = document.getElementById('feedback-task-3');
+            fb.classList.remove('hidden');
+            fb.className = `mt-5 p-4 rounded-xl border text-sm ${pts === 4 ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : 'border-indigo-200 bg-indigo-50 text-indigo-950'}`;
+            fb.innerHTML = `
+                <strong>Ваш результат: ${pts} з 4 балів (правильні пари: ${summaryPairs}).</strong>
+                <ul class="mt-2 space-y-1 list-disc pl-5">
+                    ${explainList}
+                </ul>
+            `;
+        }
+
+        // Генерація нового варіанта для всіх трьох головних блоків одразу
+        function generateAllMainTasks() {
+            generateTask1();
+            generateTask2();
+            generateTask3();
+            switchMode('photo');
+        }
+
+        // Оновлення лічильника балів у шапці
+        function updateScoreHeader() {
+            document.getElementById('completed-count').textContent = `${state.totalCompleted}`;
+            document.getElementById('score-count').textContent = `${state.totalScore}`;
+        }
+
+        // =========================================================================
+        // ДОДАТКОВІ ЗАВДАННЯ (4–7) ТА ЛАБОРАТОРІЯ ГРАФІКІВ
+        // =========================================================================
+        const extraTasks = [
+            {
+                id: 4,
+                badge: "Завдання 4 • Область визначення",
+                points: 1,
+                questionHtml: `Знайдіть область визначення функції <span class="inline-flex items-center bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200"><span class="math-var">y</span> = <span class="math-frac"><span><span class="math-sqrt">√<span class="math-sqrt-radicand"><span class="math-var">x</span> + 4</span></span></span><span><span class="math-var">x</span> − 2</span></span></span>.`,
+                options: [
+                    { key: "А", label: "[−4; +∞)" },
+                    { key: "Б", label: "(−4; 2) ∪ (2; +∞)" },
+                    { key: "В", label: "[−4; 2) ∪ (2; +∞)" },
+                    { key: "Г", label: "(−∞; 2) ∪ (2; +∞)" },
+                    { key: "Д", label: "[4; +∞)" }
+                ],
+                correct: "В",
+                explanation: "Підкореневий вираз у чисельнику повинен бути невід'ємним: x + 4 ≥ 0 ⇒ x ≥ −4. Знаменник дробу не може дорівнювати нулю: x − 2 ≠ 0 ⇒ x ≠ 2. Об'єднуючи умови, отримуємо проміжок [−4; 2) ∪ (2; +∞)."
+            },
+            {
+                id: 5,
+                badge: "Завдання 5 • Алгебраїчна перевірка парності",
+                points: 1,
+                questionHtml: `Яка з наведених функцій є <strong>непарною</strong>?`,
+                options: [
+                    { key: "А", label: "<span class='math-var'>f</span>(<span class='math-var'>x</span>) = <span class='math-var'>x</span><sup>4</sup> + 2<span class='math-var'>x</span><sup>2</sup>" },
+                    { key: "Б", label: "<span class='math-var'>f</span>(<span class='math-var'>x</span>) = <span class='math-var'>x</span><sup>3</sup> − 5<span class='math-var'>x</span>" },
+                    { key: "В", label: "<span class='math-var'>f</span>(<span class='math-var'>x</span>) = |<span class='math-var'>x</span>| + 3" },
+                    { key: "Г", label: "<span class='math-var'>f</span>(<span class='math-var'>x</span>) = <span class='math-var'>x</span><sup>2</sup> − <span class='math-var'>x</span>" },
+                    { key: "Д", label: "<span class='math-var'>f</span>(<span class='math-var'>x</span>) = √<span class='math-var'>x</span>" }
+                ],
+                correct: "Б",
+                explanation: "Перевіримо функцію Б: f(−x) = (−x)³ − 5(−x) = −x³ + 5x = −(x³ − 5x) = −f(x). Оскільки область визначення R симетрична відносно нуля і f(−x) = −f(x), функція є непарною."
+            },
+            {
+                id: 6,
+                badge: "Завдання 6 • Монотонність за графіком",
+                points: 1,
+                hasGraph: true,
+                questionHtml: `На рисунку зображено графік функції <span class="math-var">y</span> = <span class="math-var">f</span>(<span class="math-var">x</span>), визначеної на проміжку [−4; 5]. Укажіть проміжок, на якому функція <strong>зростає</strong>.`,
+                options: [
+                    { key: "А", label: "[−4; −1]" },
+                    { key: "Б", label: "[−1; 3]" },
+                    { key: "В", label: "[3; 5]" },
+                    { key: "Г", label: "[−2; 4]" },
+                    { key: "Д", label: "[0; 5]" }
+                ],
+                correct: "Б",
+                explanation: "Рухаючись зліва направо вздовж осі Ox, бачимо, що графік піднімається вгору від точки з абсцисою x = −1 (мінімум) до точки з абсцисою x = 3 (максимум). Отже, на проміжку [−1; 3] функція зростає."
+            },
+            {
+                id: 7,
+                badge: "Завдання 7 • Нулі функції",
+                points: 1,
+                questionHtml: `Знайдіть нулі функції <span class="inline-flex items-center bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200"><span class="math-var">y</span> = <span class="math-var">x</span><sup>2</sup> − 5<span class="math-var">x</span> + 6</span>.`,
+                options: [
+                    { key: "А", label: "−2 і −3" },
+                    { key: "Б", label: "−1 і 6" },
+                    { key: "В", label: "1 і −6" },
+                    { key: "Г", label: "2 і 3" },
+                    { key: "Д", label: "Нулів немає" }
+                ],
+                correct: "Г",
+                explanation: "Нулі функції — це значення аргументу x, при яких y = 0. Розв'яжемо рівняння x² − 5x + 6 = 0. За теоремою Вієта: x₁ + x₂ = 5, x₁ · x₂ = 6 ⇒ x₁ = 2, x₂ = 3."
+            }
+        ];
+
+        function switchMode(mode) {
+            ['photo', 'practice', 'sandbox'].forEach(sec => {
+                document.getElementById(`section-${sec}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${sec}`);
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+
+            document.getElementById(`section-${mode}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${mode}`);
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+
+            if (mode === 'sandbox') {
+                updateSandbox();
+            }
+        }
+
+        function toggleTheoryModal() {
+            document.getElementById('theory-modal').classList.toggle('hidden');
+        }
+
+        function renderExtraTasks() {
+            const container = document.getElementById('extra-tasks-container');
+            container.innerHTML = '';
+
+            extraTasks.forEach(task => {
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+
+                let graphSvg = '';
+                if (task.hasGraph) {
+                    graphSvg = `
+                        <div class="my-4 flex justify-center">
+                            <svg viewBox="0 0 320 200" class="w-full max-w-[360px] h-auto bg-slate-50 rounded-xl border border-slate-200">
+                                <g stroke="#e2e8f0" stroke-width="1">
+                                    <line x1="40" y1="20" x2="40" y2="180"/><line x1="65" y1="20" x2="65" y2="180"/>
+                                    <line x1="90" y1="20" x2="90" y2="180"/><line x1="115" y1="20" x2="115" y2="180"/>
+                                    <line x1="165" y1="20" x2="165" y2="180"/><line x1="190" y1="20" x2="190" y2="180"/>
+                                    <line x1="215" y1="20" x2="215" y2="180"/><line x1="240" y1="20" x2="240" y2="180"/>
+                                    <line x1="265" y1="20" x2="265" y2="180"/>
+                                    <line x1="25" y1="35" x2="295" y2="35"/><line x1="25" y1="60" x2="295" y2="60"/>
+                                    <line x1="25" y1="85" x2="295" y2="85"/><line x1="25" y1="135" x2="295" y2="135"/>
+                                    <line x1="25" y1="160" x2="295" y2="160"/>
+                                </g>
+                                <line x1="25" y1="110" x2="298" y2="110" stroke="#334155" stroke-width="1.6"/>
+                                <polygon points="298,110 291,107 291,113" fill="#334155"/>
+                                <text x="290" y="125" font-size="12" font-style="italic" font-family="serif">x</text>
+                                <line x1="140" y1="185" x2="140" y2="15" stroke="#334155" stroke-width="1.6"/>
+                                <polygon points="140,15 137,22 143,22" fill="#334155"/>
+                                <text x="126" y="24" font-size="12" font-style="italic" font-family="serif">y</text>
+                                <text x="130" y="123" font-size="10" fill="#475569">0</text>
+                                <text x="162" y="123" font-size="10" fill="#475569">1</text>
+                                <text x="212" y="123" font-size="10" fill="#475569">3</text>
+                                <text x="262" y="123" font-size="10" fill="#475569">5</text>
+                                <text x="108" y="123" font-size="10" fill="#475569">-1</text>
+                                <text x="33" y="123" font-size="10" fill="#475569">-4</text>
+                                <text x="128" y="88" font-size="10" fill="#475569">1</text>
+                                <path d="M 40 60 C 70 110, 95 160, 115 160 C 145 160, 185 35, 215 35 C 235 35, 250 75, 265 110" fill="none" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round"/>
+                                <line x1="115" y1="110" x2="115" y2="160" stroke="#e11d48" stroke-dasharray="3,3"/>
+                                <line x1="215" y1="35" x2="215" y2="110" stroke="#e11d48" stroke-dasharray="3,3"/>
+                                <circle cx="40" cy="60" r="3.5" fill="#4f46e5"/>
+                                <circle cx="115" cy="160" r="4" fill="#e11d48"/>
+                                <circle cx="215" cy="35" r="4" fill="#e11d48"/>
+                                <circle cx="265" cy="110" r="3.5" fill="#4f46e5"/>
+                            </svg>
+                        </div>
+                    `;
+                }
+
+                const optionsHtml = task.options.map(opt => `
+                    <button type="button" onclick="selectExtraTask(${task.id}, '${opt.key}')" data-extra="${task.id}-${opt.key}" class="extra-btn-${task.id} flex items-center gap-3 p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition text-left">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${opt.key}</span>
+                        <span class="text-sm font-semibold text-slate-800">${opt.label}</span>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="bg-slate-50/80 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">${task.badge}</span>
+                        <span id="status-extra-${task.id}" class="text-xs font-semibold text-slate-400">Очікує відповіді</span>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">${task.questionHtml}</h3>
+                        ${graphSvg}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                            ${optionsHtml}
+                        </div>
+                        <div id="feedback-extra-${task.id}" class="hidden mt-4 p-4 rounded-xl border text-sm"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectExtraTask(taskId, choice) {
+            if (state.extra[taskId]?.answered) return;
+            const task = extraTasks.find(t => t.id === taskId);
+            const isCorrect = choice === task.correct;
+            state.extra[taskId] = { answered: true, correct: isCorrect, choice };
+
+            state.totalCompleted++;
+            if (isCorrect) state.totalScore += task.points;
+            updateScoreHeader();
+
+            document.querySelectorAll(`.extra-btn-${taskId}`).forEach(btn => {
+                const key = btn.getAttribute('data-extra').split('-')[1];
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400');
+                if (key === task.correct) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/70');
+                } else if (key === choice && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/70');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            const status = document.getElementById(`status-extra-${taskId}`);
+            const fb = document.getElementById(`feedback-extra-${taskId}`);
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                status.textContent = '✓ Правильно (+1 бал)';
+                status.className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 text-sm';
+                fb.innerHTML = `<strong>Правильно! Відповідь ${task.correct}.</strong><br>${task.explanation}`;
+            } else {
+                status.textContent = '✕ Помилка (0 балів)';
+                status.className = 'text-xs font-bold text-rose-600';
+                fb.className = 'mt-4 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-950 text-sm';
+                fb.innerHTML = `<strong>Помилка. Правильна відповідь — ${task.correct}.</strong><br>${task.explanation}`;
+            }
+        }
+
+        // ЛАБОРАТОРІЯ ГРАФІКІВ (Симулятор)
+        let sandboxBase = 'quad';
+
+        function setSandboxBase(type) {
+            sandboxBase = type;
+            ['quad', 'sqrt', 'abs', 'inv'].forEach(t => {
+                const btn = document.getElementById(`base-${t}`);
+                if (t === type) {
+                    btn.className = 'sb-base-btn py-2 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 font-bold text-sm transition';
+                } else {
+                    btn.className = 'sb-base-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-indigo-300 transition';
+                }
+            });
+            updateSandbox();
+        }
+
+        function resetSandbox() {
+            document.getElementById('slider-a').value = 1;
+            document.getElementById('slider-h').value = 0;
+            document.getElementById('slider-k').value = 0;
+            setSandboxBase('quad');
+        }
+
+        function updateSandbox() {
+            let a = parseFloat(document.getElementById('slider-a').value);
+            if (a === 0) { a = 0.5; document.getElementById('slider-a').value = 0.5; }
+            const h = parseInt(document.getElementById('slider-h').value, 10);
+            const k = parseInt(document.getElementById('slider-k').value, 10);
+
+            document.getElementById('val-a').textContent = a;
+            document.getElementById('val-h').textContent = h > 0 ? `+${h}` : h;
+            document.getElementById('val-k').textContent = k > 0 ? `+${k}` : k;
+
+            const aStr = a === 1 ? '' : (a === -1 ? '−' : `${a}`);
+            const innerX = h === 0 ? 'x' : (h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`);
+            const kStr = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${Math.abs(k)}`);
+
+            let formulaText = '';
+            if (sandboxBase === 'quad') {
+                const argPart = h === 0 ? 'x²' : `(${innerX})²`;
+                formulaText = `y = ${aStr}${argPart}${kStr}`;
+            } else if (sandboxBase === 'sqrt') {
+                formulaText = `y = ${aStr}√(${innerX})${kStr}`;
+            } else if (sandboxBase === 'abs') {
+                formulaText = `y = ${aStr}|${innerX}|${kStr}`;
+            } else {
+                const num = a === -1 ? '−1' : `${a}`;
+                formulaText = `y = ${num}/(${innerX})${kStr}`;
+            }
+            document.getElementById('sandbox-formula-display').textContent = formulaText;
+
+            const domEl = document.getElementById('sb-prop-domain');
+            const rngEl = document.getElementById('sb-prop-range');
+            const parEl = document.getElementById('sb-prop-parity');
+
+            if (sandboxBase === 'sqrt') {
+                domEl.textContent = `• Область визначення D(y): [${h}; +∞)`;
+                rngEl.textContent = a > 0 ? `• Область значень E(y): [${k}; +∞)` : `• Область значень E(y): (−∞; ${k}]`;
+                parEl.textContent = `• Парність: Ні парна, ні непарна`;
+            } else if (sandboxBase === 'inv') {
+                domEl.textContent = `• Область визначення D(y): (−∞; ${h}) ∪ (${h}; +∞)`;
+                rngEl.textContent = `• Область значень E(y): (−∞; ${k}) ∪ (${k}; +∞)`;
+                parEl.textContent = (h === 0 && k === 0) ? `• Парність: Непарна функція` : `• Парність: Ні парна, ні непарна`;
+            } else {
+                domEl.textContent = `• Область визначення D(y): (−∞; +∞)`;
+                rngEl.textContent = a > 0 ? `• Область значень E(y): [${k}; +∞)` : `• Область значень E(y): (−∞; ${k}]`;
+                parEl.textContent = h === 0 ? `• Парність: Парна функція (симетрія відносно Oy)` : `• Парність: Ні парна, ні непарна`;
+            }
+
+            const svg = document.getElementById('sandbox-svg');
+            const center = 210;
+            const step = 22;
+            let html = '';
+
+            for (let i = -8; i <= 8; i++) {
+                const pos = center + i * step;
+                html += `<line x1="${pos}" y1="15" x2="${pos}" y2="405" stroke="#f1f5f9" stroke-width="1.2"/>`;
+                html += `<line x1="15" y1="${pos}" x2="405" y2="${pos}" stroke="#f1f5f9" stroke-width="1.2"/>`;
+            }
+
+            html += `
+                <line x1="15" y1="${center}" x2="405" y2="${center}" stroke="#334155" stroke-width="1.8"/>
+                <polygon points="405,${center} 397,${center-4} 397,${center+4}" fill="#334155"/>
+                <text x="394" y="${center+16}" font-size="14" font-style="italic" font-family="serif" fill="#0f172a">x</text>
+
+                <line x1="${center}" y1="405" x2="${center}" y2="15" stroke="#334155" stroke-width="1.8"/>
+                <polygon points="${center},15 ${center-4},23 ${center+4},23" fill="#334155"/>
+                <text x="${center-16}" y="26" font-size="14" font-style="italic" font-family="serif" fill="#0f172a">y</text>
+                <text x="${center-14}" y="${center+15}" font-size="12" font-style="italic" font-family="serif" fill="#475569">O</text>
+            `;
+
+            for (let i = -8; i <= 8; i++) {
+                if (i === 0) continue;
+                const px = center + i * step;
+                const py = center - i * step;
+                html += `<line x1="${px}" y1="${center-3}" x2="${px}" y2="${center+3}" stroke="#64748b" stroke-width="1.2"/>`;
+                html += `<line x1="${center-3}" y1="${py}" x2="${center+3}" y2="${py}" stroke="#64748b" stroke-width="1.2"/>`;
+                if (i % 2 === 0 || i === 1 || i === -1) {
+                    html += `<text x="${px}" y="${center+14}" font-size="10" text-anchor="middle" fill="#64748b">${i}</text>`;
+                    html += `<text x="${center-8}" y="${py+3}" font-size="10" text-anchor="end" fill="#64748b">${i}</text>`;
+                }
+            }
+
+            const evalBase = (x) => {
+                if (sandboxBase === 'quad') return x * x;
+                if (sandboxBase === 'sqrt') return x >= 0 ? Math.sqrt(x) : null;
+                if (sandboxBase === 'abs') return Math.abs(x);
+                return Math.abs(x) > 0.12 ? 1 / x : null;
+            };
+
+            const buildSegments = (fn, color, width, dash = '') => {
+                let segs = [];
+                let curr = [];
+                for (let x = -8.5; x <= 8.5; x += 0.06) {
+                    const y = fn(x);
+                    if (y === null || !isFinite(y)) {
+                        if (curr.length > 1) segs.push(curr);
+                        curr = [];
+                        continue;
+                    }
+                    const px = center + x * step;
+                    const py = center - y * step;
+                    if (py >= 15 && py <= 405) {
+                        curr.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+                    } else {
+                        if (curr.length > 1) segs.push(curr);
+                        curr = [];
+                    }
+                }
+                if (curr.length > 1) segs.push(curr);
+                return segs.map(pts =>
+                    `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`
+                ).join('');
+            };
+
+            html += buildSegments(evalBase, '#94a3b8', 2, '5,4');
+            html += buildSegments((x) => {
+                const rawY = evalBase(x - h);
+                return rawY === null ? null : a * rawY + k;
+            }, '#4f46e5', 3);
+
+            const vx = center + h * step;
+            const vy = center - k * step;
+            if (vx >= 15 && vx <= 405 && vy >= 15 && vy <= 405) {
+                html += `<circle cx="${vx}" cy="${vy}" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>`;
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function resetAllProgress() {
+            state.totalCompleted = 0;
+            state.totalScore = 0;
+            state.extra = {};
+            renderExtraTasks();
+            generateAllMainTasks();
+            updateScoreHeader();
+        }
+
+        window.onload = function () {
+            generateTask1();
+            generateTask2();
+            generateTask3();
+            renderExtraTasks();
+            updateSandbox();
+            updateScoreHeader();
+        };
+    </script>
+</body>
+</html>
